@@ -1,15 +1,17 @@
 const types = {
   jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp',
   gif:'image/gif', mp4:'video/mp4', webm:'video/webm', mp3:'audio/mpeg',
-  wav:'audio/wav', pdf:'application/pdf'
+  ogg:'audio/ogg', wav:'audio/wav', pdf:'application/pdf'
 };
 
-export async function validate(file) {
+export async function validate(file, assets = false) {
   const ext = file.name.split('.').pop().toLowerCase();
+  if (!Object.hasOwn(types,ext) || (assets ? !/^(jpg|jpeg|png|gif|webp|mp3|wav|ogg)$/.test(ext) : ext === 'ogg'))
+    throw Error('Format file tidak didukung.');
   const mime = types[ext];
   if (!file.size || file.size > 5242880) throw Error('Pilih file berukuran 1 byte hingga 5 MB.');
   const type = file.type.replace('audio/x-wav','audio/wav');
-  if (!mime || type !== mime) throw Error('Format file tidak didukung atau ekstensi tidak sesuai.');
+  if (type && type !== mime && !(ext==='ogg' && ['application/ogg','video/ogg'].includes(type))) throw Error('Format file tidak didukung atau ekstensi tidak sesuai.');
   const bytes = new Uint8Array(await file.slice(0,16).arrayBuffer());
   const starts = (...values) => values.every((value,i) => value === bytes[i]);
   const head = String.fromCharCode(...bytes);
@@ -18,7 +20,7 @@ export async function validate(file) {
     'image/gif': /^GIF8[79]a/.test(head), 'image/webp': /^RIFF[\s\S]{4}WEBP/.test(head),
     'video/mp4':head.slice(4,8)==='ftyp', 'video/webm':starts(26,69,223,163),
     'audio/mpeg':head.startsWith('ID3') || (bytes[0]===255 && (bytes[1]&224)===224),
-    'audio/wav':/^RIFF[\s\S]{4}WAVE/.test(head), 'application/pdf':head.startsWith('%PDF-')
+    'audio/ogg':head.startsWith('OggS'), 'audio/wav':/^RIFF[\s\S]{4}WAVE/.test(head), 'application/pdf':head.startsWith('%PDF-')
   };
   if (!valid[mime]) throw Error('Isi file tidak sesuai dengan format yang dipilih.');
   if (mime.startsWith('image/')) {

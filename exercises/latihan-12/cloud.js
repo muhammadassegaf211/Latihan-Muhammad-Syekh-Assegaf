@@ -1,7 +1,7 @@
 import {projectUrl, publishableKey, turnstileSiteKey} from './config.js';
 
 export const configured = Boolean(projectUrl && publishableKey);
-const client = configured && window.supabase?.createClient(projectUrl, publishableKey);
+export const client = configured && window.supabase?.createClient(projectUrl, publishableKey);
 const bucket = client && client.storage.from('mj12-media');
 const records = () => client.from('multimedia');
 
@@ -10,7 +10,10 @@ function unwrap({data,error}, message) {
   return data;
 }
 async function challenge() {
-  if (!turnstileSiteKey) return;
+  if (!turnstileSiteKey) {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+    throw Error('Site Key Turnstile belum diisi. Hubungi pengelola website.');
+  }
   const slot = document.createElement('div');
   document.querySelector('#status').after(slot);
   slot.scrollIntoView({block:'center'});
@@ -49,10 +52,10 @@ async function connect() {
   if (existing.session) return existing.session.user.id;
   const captchaToken = await challenge();
   return unwrap(await client.auth.signInAnonymously({options:{captchaToken}}),
-    'Tidak dapat memulai sesi. Periksa koneksi dan pengaturan akses anonim Supabase.').user.id;
+    'Sesi gagal dimulai. Periksa CAPTCHA, batas permintaan, dan akses anonim Supabase.').user.id;
 }
-function owner() {
-  session ??= connect().catch(error => { session = null; throw error; });
+export function owner() {
+  session ??= (navigator.locks ? navigator.locks.request('mj-anon-login', connect) : connect()).catch(error => { session = null; throw error; });
   return session;
 }
 export async function list() {

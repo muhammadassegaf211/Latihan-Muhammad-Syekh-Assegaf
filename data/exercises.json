@@ -4,9 +4,9 @@
     "num": "01",
     "title": "Manajemen Aset Multimedia",
     "caption": "Aset Multimedia",
-    "technologies": "PHP · MySQL · PDO · HTML · CSS",
+    "technologies": "PHP · MySQL · PDO · HTML · CSS · Supabase",
     "description": "Unggah gambar dan audio untuk proyek gim atau web, lalu putar atau buka kembali aset dari daftar di server.",
-    "note": "PHP memeriksa jenis dan ukuran berkas hingga 5 MB. PDO menyimpan judul, nama berkas, format, dan ukuran ke tabel assets.",
+    "note": "Versi asli menggunakan PHP dan MySQL. Versi online menyimpan gambar dan audio hingga 5 MB per aset melalui Supabase.",
     "runtime": "mysql",
     "entry": "index.php",
     "pages": {},
@@ -18,7 +18,15 @@
     "files": [
       "index.php"
     ],
-    "previewLine": 41
+    "previewLine": 41,
+    "online": {
+      "path": "exercises/latihan-01/",
+      "files": [
+        "app.js",
+        "index.html"
+      ],
+      "note": "Versi online memakai sesi anonim, tabel assets dan bucket privat mj01-media. Modul koneksi dan validasi dipakai bersama Latihan 12."
+    }
   },
   {
     "id": 2,

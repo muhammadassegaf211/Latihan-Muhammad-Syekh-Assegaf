@@ -23,7 +23,7 @@ async function init() {
     (online ? onlineLink : originalLink).setAttribute('aria-current','page');
     versions.append(originalLink,onlineLink);
     $('.workspace').before(versions);
-    $('#summary').textContent = online ? item.online.note : 'PHP menyimpan berkas di folder uploads dan mencatat judul, deskripsi, lokasi, jenis, serta waktu unggah di MySQL. Kode koneksi dan isi tabel tidak ditampilkan.';
+    $('#summary').textContent = online ? item.online.note : item.id === 1 ? 'PHP menyimpan aset di folder uploads dan mencatat judul, nama, tipe, serta ukuran file di MySQL.' : 'PHP menyimpan berkas di folder uploads dan mencatat judul, deskripsi, lokasi, jenis, serta waktu unggah di MySQL. Kode koneksi dan isi tabel tidak ditampilkan.';
   }
   const files = online ? item.online.files : item.files;
   files.forEach((file,i) => {
