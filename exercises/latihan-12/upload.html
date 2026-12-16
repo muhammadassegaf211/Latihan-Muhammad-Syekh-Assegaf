@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Multimedia</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="../../assets/vendor/supabase.js"></script>
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <main class="container">
+        <nav class="topbar">
+            <a class="brand" href="index.html">Multimedia Hub</a>
+            <a class="nav-link" href="list.html">Daftar File</a>
+        </nav>
+        <section class="panel">
+            <div class="page-heading">
+                <div>
+                    <h2>Upload File Multimedia</h2>
+                    <p class="page-intro">Isi informasi file dan pilih file yang ingin disimpan.</p>
+                </div>
+            </div>
+            <form>
+                <label>Judul
+                    <input type="text" name="title" maxlength="255" required>
+                </label>
+                <label>Deskripsi
+                    <textarea name="description"></textarea>
+                </label>
+                <label>Pilih File
+                    <input type="file" name="file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.wav,.mp3,.pdf" required>
+                </label>
+                <div>
+                    <small class="page-intro">JPG, PNG, WebP, GIF, MP4, WebM, MP3, WAV atau PDF · Maks. 5 MB</small>
+                    <div id="preview"></div>
+                    <div id="status" role="status"></div>
+                </div>
+                <div class="actions">
+                    <button type="submit" disabled>Upload</button>
+                    <a class="button button-secondary" href="list.html">Batal</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

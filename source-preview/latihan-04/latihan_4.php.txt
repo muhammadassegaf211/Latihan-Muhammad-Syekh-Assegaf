@@ -1,0 +1,225 @@
+<?php
+// ==================================================================
+// LOGIKA PEMROSESAN TEXT-TO-SPEECH (TTS) VIA PHP
+// ==================================================================
+
+$text_to_speak = "";
+$audio_base64  = "";
+$message       = "";
+$status        = "";
+
+// Preset kata untuk latihan Flashcard Suara
+$flashcards = [
+    "Selamat datang di praktikum Jaringan Cerdas Multimedia berbasis PHP.",
+    "Kecerdasan buatan mampu mengubah teks menjadi suara secara otomatis.",
+    "PHP mengolah data biner audio dan mengirimkannya ke antarmuka web.",
+    "Multimedia interaktif meningkatkan efektivitas proses pembelajaran."
+];
+
+// Proses saat form dikirimkan
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    // Priority: Teks kustom dari input form, atau dari tombol flashcard
+    if (!empty($_POST['custom_text'])) {
+        $text_to_speak = trim($_POST['custom_text']);
+    } elseif (!empty($_POST['flashcard_text'])) {
+        $text_to_speak = trim($_POST['flashcard_text']);
+    }
+
+    if (!empty($text_to_speak)) {
+        $language = "id"; // Kode bahasa Indonesia
+        $encoded_text = urlencode($text_to_speak);
+
+        // Endpoint Layanan TTS
+        $tts_url = "https://translate.google.com/translate_tts?ie=UTF-8&q={$encoded_text}&tl={$language}&client=tw-ob";
+
+        // 1. Inisialisasi HTTP Request menggunakan cURL di PHP
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $tts_url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+
+        // 2. Eksekusi request dan ambil aliran data biner audio
+        $audio_binary = curl_exec($ch);
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        // 3. Validasi hasil respon dari API
+        if ($http_code === 200 && !empty($audio_binary)) {
+
+            // Encode data biner menjadi string Base64 Data URI
+            $audio_base64 = 'data:audio/mp3;base64,' . base64_encode($audio_binary);
+            $status = "success";
+            $message = "Audio berhasil disintesis oleh AI!";
+
+        } else {
+            $status = "danger";
+            $message = "Gagal mengambil data suara dari server TTS (HTTP Status: {$http_code}).";
+        }
+
+    } else {
+        $status = "warning";
+        $message = "Silakan masukkan teks atau pilih salah satu Flashcard terlebih dahulu.";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TTS Generator & Flashcard Suara - PHP</title>
+
+    <!-- Framework CSS Ringan untuk Tampilan Multimedia -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+
+    <style>
+        body {
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .audio-card {
+            background: #18222f;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-btn {
+            background-color: #2b3a4e;
+            border: 1px solid #4a5d78;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .flashcard-btn:hover {
+            background-color: #3b4d67;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h2>🔊 Flashcard & Generator Suara AI (TTS)</h2>
+
+        <p>
+            Aplikasi web multimedia sederhana untuk mengubah teks menjadi narasi suara menggunakan PHP.
+        </p>
+
+        <!-- Bagian 1: Flashcard Suara Interaktif -->
+        <h3>1. Pilih Preset Flashcard</h3>
+
+        <div class="flashcard-grid">
+
+            <?php foreach ($flashcards as $index => $card_text): ?>
+
+                <form action="" method="POST" style="margin: 0;">
+
+                    <input
+                        type="hidden"
+                        name="flashcard_text"
+                        value="<?php echo htmlspecialchars($card_text); ?>"
+                    >
+
+                    <button
+                        type="submit"
+                        class="flashcard-btn"
+                    >
+                        🔊 <strong>Kartu <?php echo $index + 1; ?>:</strong><br>
+                        "<?php echo htmlspecialchars($card_text); ?>"
+                    </button>
+
+                </form>
+
+            <?php endforeach; ?>
+
+        </div>
+
+
+        <hr>
+
+
+        <!-- Bagian 2: Form Input Teks Bebas -->
+        <h3>2. Atau Masukkan Teks Bebas</h3>
+
+        <form action="" method="POST">
+
+            <label for="custom_text">
+                Teks yang ingin diubah menjadi suara:
+            </label>
+
+            <textarea
+                name="custom_text"
+                id="custom_text"
+                rows="3"
+                placeholder="Ketik kalimat di sini..."
+            ><?php echo htmlspecialchars($text_to_speak); ?></textarea>
+
+            <button type="submit">
+                Generate Suara 🔊
+            </button>
+
+        </form>
+
+
+        <!-- Bagian 3: Pemutar Audio Hasil Sintesis -->
+
+        <?php if (!empty($message)): ?>
+
+            <div class="audio-card">
+
+                <p>
+                    <strong>
+                        <?php echo $message; ?>
+                    </strong>
+                </p>
+
+                <?php if (!empty($audio_base64)): ?>
+
+                    <p>
+                        <i>
+                            "<?php echo htmlspecialchars($text_to_speak); ?>"
+                        </i>
+                    </p>
+
+                    <!-- Tag Audio HTML5 memutar data Base64 -->
+                    <audio
+                        controls
+                        autoplay
+                        style="width: 100%; margin-top: 10px;"
+                    >
+
+                        <source
+                            src="<?php echo $audio_base64; ?>"
+                            type="audio/mp3"
+                        >
+
+                        Browser Anda tidak mendukung elemen audio HTML5.
+
+                    </audio>
+
+                <?php endif; ?>
+
+            </div>
+
+        <?php endif; ?>
+
+    </main>
+
+</body>
+</html>

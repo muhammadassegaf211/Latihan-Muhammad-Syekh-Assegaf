@@ -1,0 +1,62 @@
+@media(min-width:1600px){
+  nav{font-size:17px}.brand{font-size:24px}
+}
+
+@media(max-width:1080px){
+  .board{grid-template-columns:repeat(3,1fr);gap:55px 4%}
+  .board .caption{font-size:24px}
+  #tentang::after{right:-10%}
+}
+@media(max-width:800px){
+  header{height:74px}.brand{font-size:18px;gap:12px}.brand>span{padding-left:12px}
+  .board{grid-template-columns:repeat(2,1fr);column-gap:6%}
+  .spread{grid-template-columns:1fr}
+  .page{padding:36px 7%}
+  .left{border-radius:0;background:linear-gradient(0deg,#82512436,transparent 18%),var(--paper)}
+  .right{border-radius:0;background:linear-gradient(#82512444,transparent 12%),var(--paper)}
+  .desk{max-width:530px}
+  .print img{height:auto;max-height:295px}
+  .close{position:fixed;right:12px;top:12px}
+  .paging{gap:15px;justify-content:space-between;font-size:13px}
+  .paging button span{font-size:14px;margin:0}
+  #tentang::after{display:none}
+}
+@media(max-width:630px){
+  .brand>span{display:none}
+  .brand b{font-size:34px}
+  nav{gap:20px;font-size:14px}
+  header{height:65px}
+  .label{font-size:10px;letter-spacing:.16em}
+  .ruled{gap:9px}
+  .ruled::before,.ruled::after{width:25px}
+  #koleksi{padding:85px 0 105px}
+  .board-heading{padding:20px 18px;margin-bottom:55px}
+  .board-heading .label{font-size:9px;gap:5px}
+  .board-heading h2{font-size:40px}
+  .board{row-gap:32px}
+  .board .caption{font-size:clamp(17px,4.6vw,23px);overflow-wrap:anywhere}
+  .board .serial{font-size:17px}
+  #tentang{padding:75px 6%}
+  .letter h2{font-size:42px;text-wrap:balance}
+  .letter h3{font-size:21px}
+  .letter p:not(.label){font-size:15px}
+  .signature{font-size:36px}
+  .page{font-size:14px}
+  #journal[open]{padding:40px 16px 20px}
+  #gallery[open]{padding:50px 9px 30px}
+  .paging{gap:4px}
+  .paging button span{font-size:13px}
+  .action{font-size:14px}
+  .page h2{font-size:34px}
+  .right::before{right:6%;width:22px;height:54px}
+  .choices{gap:10px;font-size:12px}
+}
+@media(max-width:630px) and (max-height:700px){.hero{padding-block:38px}.fan{margin-block:38px 16px}.seal{display:none}}
+@media(max-width:380px){
+  .board{width:78%;grid-template-columns:1fr}
+  .board .caption{font-size:23px}
+  .board-heading h2{font-size:34px}
+  nav{gap:14px}
+  .paging button span{display:none}
+  .paging button{width:48px}
+}

@@ -1,0 +1,23 @@
+@keyframes rise{from{opacity:0;transform:translateY(13px)}}
+@keyframes develop{from{opacity:0;translate:0 24px}}
+@keyframes darken{from{opacity:0}}
+@keyframes unfold{from{transform:scaleX(.95);opacity:.65}}
+@media(prefers-reduced-motion:no-preference){
+  .intro{animation:rise .52s ease-out}
+  .opening{animation:rise .5s ease-out}
+  .album .photo,.still-life img,.lens{animation:develop .47s ease-out backwards;animation-delay:.18s}
+  .album .photo:nth-of-type(2),.still-life .sprig{animation-delay:.28s}
+  .album .photo:nth-of-type(3),.lens{animation-delay:.38s}
+  .intro{animation-delay:.12s;animation-fill-mode:backwards}
+  .explore{animation:rise .4s .32s ease-out backwards}
+  .board .visible{animation:develop .46s ease-out backwards}
+  dialog[open]::backdrop{animation:darken .32s ease-out}
+  .right{animation:unfold .38s .14s backwards;transform-origin:left}
+  .print{animation:develop .35s .18s ease-out backwards}
+  #gallery[open] figure{animation:rise .24s ease-out}
+}
+@media(hover:hover){
+  .photo:hover,.print:hover{z-index:8;transform:translateY(calc(var(--dy,0%) - 13px)) scale(1.045);box-shadow:0 5px 9px #311d1233,0 19px 29px #22170b4d}
+}
+.photo:focus-visible{z-index:9;transform:translateY(-10px)}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

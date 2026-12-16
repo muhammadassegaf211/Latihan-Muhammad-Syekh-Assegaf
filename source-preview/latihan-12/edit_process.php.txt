@@ -1,0 +1,33 @@
+<?php
+include 'db.php';
+
+$id = $_POST['id'];
+$title = $_POST['title'];
+$description = $_POST['description'];
+
+$result = $conn->query("SELECT * FROM multimedia WHERE id=$id");
+$data = $result->fetch_assoc();
+$oldFile = $data['file_path'];
+$oldType = $data['file_type'];
+
+if (!empty($_FILES["file"]["name"])) {
+    $targetDir = "uploads/";
+    $fileName = basename($_FILES["file"]["name"]);
+    $targetFilePath = $targetDir . time() . "_" . $fileName;
+    $fileType = strtolower(pathinfo($targetFilePath, PATHINFO_EXTENSION));
+
+    if (move_uploaded_file($_FILES["file"]["tmp_name"], $targetFilePath)) {
+        if (file_exists($oldFile)) unlink($oldFile); // hapus file lama
+        $sql = "UPDATE multimedia SET title='$title', description='$description', file_path='$targetFilePath', file_type='$fileType' WHERE id=$id";
+    }
+} else {
+    $sql = "UPDATE multimedia SET title='$title', description='$description' WHERE id=$id";
+}
+
+if ($conn->query($sql) === TRUE) {
+    echo "Data berhasil diupdate.<br>";
+    echo "<a href='list.php'>Kembali ke Daftar</a>";
+} else {
+    echo "Error: " . $conn->error;
+}
+?>

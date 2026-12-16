@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Detail Coding — The Multimedia Journal</title>
+  <link rel="icon" href="assets/decorations/mark.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/viewer.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <script defer src="assets/vendor/highlight.min.js"></script>
+  <script type="module" src="js/code-viewer.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><b>MJ<span>.</span></b><span>The Multimedia Journal</span></a>
+    <a id="return" href="./#koleksi">← Kembali ke jurnal</a>
+  </header>
+  <main class="viewer">
+    <div class="meta">
+      <div><p class="label"></p><h1>Detail Coding</h1></div>
+      <p id="summary"></p>
+    </div>
+    <section class="workspace" aria-label="Penampil kode">
+      <aside>
+        <h2>Berkas latihan</h2>
+        <button id="expand" aria-expanded="false" aria-controls="files">Berkas latihan</button>
+        <div id="files"></div>
+      </aside>
+      <div class="editor">
+        <div class="bar">
+          <div id="tabs" role="tablist" aria-label="Tab berkas"></div>
+          <button id="copy" disabled>Salin</button>
+        </div>
+        <div id="panel" tabindex="0" role="tabpanel">
+          <pre id="lines" aria-hidden="true"></pre><pre><code></code></pre>
+        </div>
+        <div class="status"><span id="language"></span><span id="count" aria-live="polite"></span></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<?php
+include 'db.php';
+
+$title = $_POST['title'];
+$description = $_POST['description'];
+
+$targetDir = "uploads/";
+if (!is_dir($targetDir)) {
+    mkdir($targetDir, 0777, true);
+}
+
+$fileName = basename($_FILES["file"]["name"]);
+$targetFilePath = $targetDir . time() . "_" . $fileName;
+$fileType = strtolower(pathinfo($targetFilePath, PATHINFO_EXTENSION));
+
+if (move_uploaded_file($_FILES["file"]["tmp_name"], $targetFilePath)) {
+    $sql = "INSERT INTO multimedia (title, description, file_path, file_type)
+            VALUES ('$title', '$description', '$targetFilePath', '$fileType')";
+    if ($conn->query($sql) === TRUE) {
+        echo "File berhasil diupload.<br>";
+        echo "<a href='list.php'>Lihat Daftar File</a>";
+    } else {
+        echo "Error: " . $conn->error;
+    }
+} else {
+    echo "Gagal mengupload file.";
+}
+?>

@@ -1,0 +1,293 @@
+[
+  {
+    "id": 1,
+    "num": "01",
+    "title": "Manajemen Aset Multimedia",
+    "caption": "Aset Multimedia",
+    "technologies": "PHP · MySQL · PDO · HTML · CSS",
+    "description": "Unggah gambar dan audio untuk proyek gim atau web, lalu putar atau buka kembali aset dari daftar di server.",
+    "note": "PHP memeriksa jenis dan ukuran berkas hingga 5 MB. PDO menyimpan judul, nama berkas, format, dan ukuran ke tabel assets.",
+    "runtime": "mysql",
+    "entry": "index.php",
+    "pages": {},
+    "deployedUrl": null,
+    "gallery": {
+      "01": "Tampilan awal",
+      "01-aset": "Hasil unggahan"
+    },
+    "files": [
+      "index.php"
+    ],
+    "previewLine": 41
+  },
+  {
+    "id": 2,
+    "num": "02",
+    "title": "Quiz Seru Interaktif",
+    "caption": "Kuis Interaktif",
+    "technologies": "HTML · Tailwind CSS · JavaScript · Open Trivia DB",
+    "description": "Jawab sepuluh pertanyaan pilihan ganda dari berbagai kategori dan lihat skor akhir setelah putaran selesai.",
+    "note": "Fetch mengambil soal dari Open Trivia DB. JavaScript mengacak pilihan dan memperbarui skor setelah setiap jawaban. Memerlukan internet.",
+    "runtime": "static",
+    "entry": "latihan2.html",
+    "pages": {
+      "Lihat Hasil Latihan": "latihan2.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "02": "Quiz Seru Interaktif"
+    },
+    "files": [
+      "latihan2.html"
+    ],
+    "previewLine": 211
+  },
+  {
+    "id": 3,
+    "num": "03",
+    "title": "AI Network & Server Scanner",
+    "caption": "Jaringan & Server",
+    "technologies": "PHP · HTML · Tailwind CSS",
+    "description": "Antarmuka praktikum untuk membaca ringkasan latensi dan status HTTP. Perkiraan perangkat keras pada laporan bersifat indikatif.",
+    "note": "Pratinjau menampilkan struktur halaman PHP dan gaya Tailwind CSS. Kode publik dibatasi pada bagian antarmuka.",
+    "runtime": "php",
+    "entry": "index.php",
+    "pages": {},
+    "deployedUrl": null,
+    "gallery": {
+      "03": "Tampilan awal"
+    },
+    "files": [
+      "index.php"
+    ],
+    "previewLine": 4
+  },
+  {
+    "id": 4,
+    "num": "04",
+    "title": "Flashcard & Generator Suara AI",
+    "caption": "Flashcard Suara",
+    "technologies": "PHP · HTML · Pico CSS · Google TTS",
+    "description": "Pilih satu dari empat kartu atau ketik kalimat sendiri untuk mendengarkan pelafalannya dalam bahasa Indonesia.",
+    "note": "PHP meneruskan teks ke layanan suara Google. Audio dikodekan sebagai Base64 agar bisa diputar langsung di halaman.",
+    "runtime": "php",
+    "entry": "latihan_4.php",
+    "pages": {},
+    "deployedUrl": null,
+    "gallery": {
+      "04": "Tampilan awal"
+    },
+    "files": [
+      "latihan_4.php"
+    ],
+    "previewLine": 12
+  },
+  {
+    "id": 5,
+    "num": "05",
+    "title": "Game Vision AI Multi-Target",
+    "caption": "Vision AI",
+    "technologies": "PHP · JavaScript · Pico CSS · TensorFlow.js · MobileNet",
+    "description": "Cocokkan objek dalam foto dengan misi yang muncul, dari alat musik hingga hewan dan benda sehari-hari.",
+    "note": "MobileNet mengenali objek di peramban. PHP menyimpan target di sesi dan membandingkannya dengan label hasil klasifikasi.",
+    "runtime": "php",
+    "entry": "index_5.php",
+    "pages": {},
+    "deployedUrl": null,
+    "gallery": {
+      "05": "Tampilan awal"
+    },
+    "files": [
+      "index_5.php"
+    ],
+    "previewLine": 135
+  },
+  {
+    "id": 6,
+    "num": "06",
+    "title": "Catur",
+    "caption": "Catur",
+    "technologies": "HTML · CSS · JavaScript · chess.js",
+    "description": "Mainkan catur berdua atau lawan komputer. Pilih warna bidak dan tingkat kesulitan, lalu ikuti riwayat langkah.",
+    "note": "Pustaka chess.js memeriksa langkah yang sah. JavaScript menggambar ulang papan, menyorot tujuan, dan menangani promosi pion. Memerlukan internet.",
+    "runtime": "static",
+    "entry": "Latihan6_Catur.html",
+    "pages": {
+      "Lihat Hasil Latihan": "Latihan6_Catur.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "06": "Catur"
+    },
+    "files": [
+      "Latihan6_Catur.html"
+    ],
+    "previewLine": 110
+  },
+  {
+    "id": 7,
+    "num": "07",
+    "title": "WebAmp",
+    "caption": "WebAmp",
+    "technologies": "HTML · CSS · JavaScript · Web Audio API",
+    "description": "Tambahkan lagu dari perangkat ke daftar putar, lalu sesuaikan frekuensi suara sambil melihat spektrum audio.",
+    "note": "Web Audio API menghubungkan pemutar dengan filter equalizer dan penganalisis frekuensi. Canvas menampilkan perubahan suara secara langsung.",
+    "runtime": "static",
+    "entry": "webamp_latiahn 7.html",
+    "pages": {
+      "Lihat Hasil Latihan": "webamp_latiahn 7.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "07": "WebAmp"
+    },
+    "files": [
+      "webamp_latiahn 7.html"
+    ],
+    "previewLine": 136
+  },
+  {
+    "id": 8,
+    "num": "08",
+    "title": "Snake Neon Arcade",
+    "caption": "Snake Neon",
+    "technologies": "HTML · CSS · JavaScript · Canvas",
+    "description": "Arahkan ular ke makanan tanpa menabrak dinding atau tubuhnya. Pilih kecepatan dan coba lampaui rekor sebelumnya.",
+    "note": "Canvas menggambar arena pada kisi. Logika permainan memeriksa tabrakan, memutar efek suara, dan menyimpan rekor di peramban.",
+    "runtime": "static",
+    "entry": "snakeneon_arcade_latihan 8.html",
+    "pages": {
+      "Lihat Hasil Latihan": "snakeneon_arcade_latihan 8.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "08": "Snake Neon Arcade"
+    },
+    "files": [
+      "snakeneon_arcade_latihan 8.html"
+    ],
+    "previewLine": 289
+  },
+  {
+    "id": 9,
+    "num": "09",
+    "title": "Teka-Teki Silang: Jelajah Wawasan",
+    "caption": "TTS",
+    "technologies": "HTML · CSS · JavaScript",
+    "description": "Isi teka-teki dari kumpulan 30 soal pengetahuan umum. Gunakan bantuan satu huruf atau periksa kata yang sedang dipilih.",
+    "note": "Algoritma mencari persilangan antarjawaban untuk menyusun kisi. Setiap sel terhubung dengan petunjuk mendatar atau menurun.",
+    "runtime": "static",
+    "entry": "TTS (Latihan 9).html",
+    "pages": {
+      "Lihat Hasil Latihan": "TTS (Latihan 9).html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "09": "Teka-Teki Silang: Jelajah Wawasan"
+    },
+    "files": [
+      "TTS (Latihan 9).html"
+    ],
+    "previewLine": 572
+  },
+  {
+    "id": 10,
+    "num": "10",
+    "title": "TERRA: Explore the History of Our World",
+    "caption": "Terra",
+    "technologies": "HTML · CSS · JavaScript · Globe.gl",
+    "description": "Jelajahi sejarah lewat globe interaktif, linimasa peradaban, foto bangunan bersejarah, dan direktori negara.",
+    "note": "Atlas memadukan data lokal dengan sumber Wikimedia. Halaman masuk, pendaftaran, dan dasbor adalah simulasi antarmuka. Sebagian konten memerlukan internet.",
+    "runtime": "static",
+    "entry": "index.html",
+    "pages": {
+      "Atlas sejarah": "index.html",
+      "Masuk": "login.html",
+      "Daftar": "register.html",
+      "Dasbor demo": "admin.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "10": "TERRA: Explore the History of Our World"
+    },
+    "files": [
+      "script.js",
+      "admin.css",
+      "admin.html",
+      "admin.js",
+      "index.html",
+      "login.css",
+      "login.html",
+      "login.js",
+      "register.html",
+      "style.css"
+    ],
+    "previewLine": 190
+  },
+  {
+    "id": 11,
+    "num": "11",
+    "title": "Tetris Klasik",
+    "caption": "Tetris Klasik",
+    "technologies": "HTML · CSS · JavaScript · Canvas",
+    "description": "Susun balok yang jatuh untuk memenuhi baris. Gunakan pratinjau balok berikutnya untuk merencanakan langkah.",
+    "note": "Matriks menyimpan posisi balok. JavaScript memeriksa tabrakan, menghapus baris penuh, dan menghitung skor serta level.",
+    "runtime": "static",
+    "entry": "tetris_latihan11.html",
+    "pages": {
+      "Lihat Hasil Latihan": "tetris_latihan11.html"
+    },
+    "deployedUrl": null,
+    "gallery": {
+      "11": "Tetris Klasik"
+    },
+    "files": [
+      "tetris_latihan11.html"
+    ],
+    "previewLine": 73
+  },
+  {
+    "id": 12,
+    "num": "12",
+    "title": "Multimedia Hub",
+    "caption": "Multimedia Hub",
+    "technologies": "PHP · MySQL · JavaScript · Supabase",
+    "description": "Unggah gambar, audio, atau video beserta judul dan deskripsi. Buka daftar untuk meninjau, mengubah, atau menghapus berkas.",
+    "note": "Versi asli memakai PHP dan MySQL. Versi online memakai JavaScript dan Supabase. Unggahan memerlukan koneksi ke proyek Supabase.",
+    "runtime": "mysql",
+    "entry": "index.php",
+    "pages": {},
+    "deployedUrl": null,
+    "gallery": {
+      "12": "Tampilan awal",
+      "12-upload": "Formulir unggah",
+      "12-list": "Daftar berkas"
+    },
+    "files": [
+      "list.php",
+      "delete.php",
+      "edit.php",
+      "edit_process.php",
+      "index.php",
+      "multimedia_db.sql",
+      "style.css",
+      "upload.php",
+      "upload_process.php"
+    ],
+    "previewLine": 1,
+    "online": {
+      "path": "exercises/latihan-12/",
+      "files": [
+        "app.js",
+        "cloud.js",
+        "media.js",
+        "index.html",
+        "upload.html",
+        "list.html",
+        "edit.html",
+        "style.css"
+      ],
+      "note": "Versi online memakai sesi anonim Supabase untuk memisahkan koleksi setiap pengunjung. PostgreSQL menyimpan data file dan Storage menyimpan berkas di bucket privat."
+    }
+  }
+]

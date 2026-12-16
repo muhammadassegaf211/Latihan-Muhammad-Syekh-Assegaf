@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 242 150" fill="none" stroke="#8e4032">
+<defs>
+ <path id="top" d="M24 76a51 51 0 0 1 102 0"/>
+ <path id="bottom" d="M16 75a59 59 0 0 0 118 0"/>
+ <path id="wave" d="M123 49q16 8 31 0t28 0t28 0t29-1"/>
+ <filter id="rubber" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".37" numOctaves="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -1.33" result="a"/><feComposite in="SourceGraphic" in2="a" operator="in" result="b"/><feDisplacementMap in="b" in2="n" scale="2" xChannelSelector="R" yChannelSelector="B"/></filter>
+</defs>
+<g filter="url(#rubber)" stroke-width="2">
+<circle cx="75" cy="75" r="68" stroke-width="3.2"/><circle cx="75" cy="75" r="63" stroke-width="1"/>
+<circle cx="75" cy="75" r="45"/><circle cx="75" cy="75" r="41" stroke-dasharray="1 3"/>
+<g fill="#8e4032" stroke="none" font-family="Georgia,serif" font-size="13.8" font-weight="bold" letter-spacing="1.4" text-anchor="middle">
+<text><textPath href="#top" startOffset="50%">MULTIMEDIA</textPath></text><text><textPath href="#bottom" startOffset="50%">JOURNAL</textPath></text><text x="20" y="82">★</text><text x="130" y="82">★</text></g>
+<g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">
+<path d="M75 68Q64 61 51 62v26q11 0 24 6 11-6 24-6V62q-14 0-24 6v26M46 67v26q15-1 29 5 13-5 29-5V67"/>
+<path stroke-width="1.6" d="M57 70l12 3m-12 3 12 3m-12 3 12 3m12-12 12-3m-12 9 12-3m-12 9 12-3M75 58V45m-6 13-4-9m16 9 4-9M62 58l-4-4m30 4 4-4"/>
+</g>
+<g stroke-width="2.4"><use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/><use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/></g>
+</g></svg>

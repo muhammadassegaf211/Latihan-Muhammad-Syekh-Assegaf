@@ -1,0 +1,44 @@
+html:has(dialog[open]){overflow:hidden}
+dialog{border:none;max-width:none;max-height:none;padding:0;color:inherit;background:none}
+dialog::backdrop{background:#170e07bd}
+#journal,#gallery{position:fixed;inset:0;width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+#journal[open],#gallery[open]{display:flex;padding:55px 24px 30px}
+#journal::backdrop{background:radial-gradient(ellipse at 36% 27%,#d49c5e33,#1c0e05c9),url(../assets/textures/walnut.webp) center/1700px}
+.desk{margin:auto;width:min(1080px,94%);position:relative}
+.spread{display:grid;grid-template-columns:1fr 1fr;border-radius:8px;position:relative;isolation:isolate;box-shadow:0 5px 2px #27150885,0 24px 36px #160802b8}
+.spread::before,.spread::after{content:'';position:absolute;z-index:-1}
+.spread::before{inset:-12px -14px -20px;background:#543822;border:3px solid #331b0b;box-shadow:inset 0 0 0 4px #663e26,inset 0 0 0 5px #9b7750,0 4px 6px #1c0c02; border-radius:11px}
+.spread::after{inset:-3px -5px -9px;border-radius:5px;background:repeating-linear-gradient(#c7ac7f,#f6e6c7 2px,#977852 3px);transform:rotate(.3deg)}
+.page{min-width:0;position:relative;padding:clamp(30px,3vw,52px);font-size:15px;line-height:1.58;background:var(--paper)}
+.left{background:linear-gradient(92deg,#b17a2926,transparent 14%,#fff6dc36 72%,#77521928 95%,#45280e70),var(--paper);border-radius:3px 12px 3px 3px;padding-right:9%}
+.right{background:linear-gradient(89deg,#41291585,#99683927 6%,transparent 28%,#dfbe7033),var(--paper);padding-left:9%;border-radius:12px 4px 4px 3px}
+.right::before{content:'';position:absolute;top:-16px;right:14%;width:33px;height:75px;background:linear-gradient(90deg,#61251f,#9c4b3f 20%,#80312b);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.page h2{font-size:clamp(32px,3.2vw,47px);line-height:.98;margin:14px 0 24px;text-wrap:balance}
+.page .label{font-size:11px}
+.print{width:100%;padding:9px;position:relative;--angle:-1.6deg;margin:27px 0 23px;cursor:zoom-in}
+.print img{display:block;object-fit:contain;width:100%;height:clamp(157px,24svh,280px);background:#dfd7c84d}
+.print span{right:9px;bottom:9px;font-size:17px;line-height:31px;width:31px}
+#tech{font:600 24px/1.15 var(--hand);color:var(--green);padding-bottom:18px;border-bottom:1px solid var(--faint);margin-bottom:18px}
+.snippet{background:#fffaf0b8;position:relative;margin:28px 0;box-shadow:0 2px 3px #4a30122b;transform:rotate(.8deg);padding:14px 18px 18px}
+.snippet::after{content:'';position:absolute;width:26px;height:62px;background:url(../assets/decorations/clip.svg) center/contain no-repeat;right:19px;top:-10px;transform:rotate(9deg);filter:drop-shadow(2px 2px 1px #1e0f0b70)}
+.snippet b{display:block;font-size:13px;margin:0 24px 10px 0;color:var(--red);overflow-wrap:anywhere}
+.snippet pre{overflow:auto;scrollbar-width:thin;max-height:10.3em;font:13px/1.7 Consolas,monospace;color:#3e4b3e}
+#results{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#results strong{color:var(--red);font-size:13px;width:100%;font-weight:650}
+#results .secondary{font-size:13px;text-decoration:underline;text-underline-offset:4px}
+#source{--green:#80382f}
+#source:hover{--green:#672b23}
+.close{width:44px;height:44px;position:absolute;right:-27px;top:-30px;color:#fff9e7;font:32px/1 DM,Arial,sans-serif;background:var(--red);border-radius:50%;box-shadow:0 2px 6px #2c0d0973;z-index:3}
+.close:hover{background:#632a20}
+.paging{display:flex;align-items:center;justify-content:center;gap:45px;margin-top:38px;color:#fff9e9;text-shadow:0 1px 3px #1b0a03;font-size:15px}
+.paging button{min-height:44px;font-size:21px}
+.paging button span{font-size:16px;margin:0 9px}
+.paging button:hover{text-decoration:underline;text-underline-offset:5px}
+.flying{position:fixed;z-index:10;object-fit:cover;border:10px solid #fffaf0;box-shadow:var(--shadow);pointer-events:none}
+#gallery .close{position:fixed;top:12px;right:18px}
+#gallery figure{max-width:100%;background:var(--paper);padding:12px;margin:auto;box-shadow:var(--shadow)}
+#gallery img{display:block;margin:auto;max-width:100%;max-height:72svh}
+#gallery figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;padding:12px 4px 2px;font:550 21px/1.2 var(--serif)}
+.choices{display:flex;flex-wrap:wrap;gap:15px;font:600 14px DM,Arial,sans-serif}
+.choices button{padding:8px 0}
+.choices [aria-pressed=true]{color:var(--red);text-decoration:underline;text-underline-offset:4px}

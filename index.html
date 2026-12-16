@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Jurnal Muhammad Syekh Assegaf berisi 12 latihan Jaringan Multimedia, hasil praktikum dan catatan kode.">
+  <title>The Multimedia Journal — Muhammad Syekh Assegaf</title>
+  <link rel="preload" href="assets/decorations/journal.webp" as="image">
+  <link rel="icon" href="assets/decorations/mark.svg">
+  <link rel="preload" href="assets/fonts/eb-garamond-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/journal.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/materials.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#koleksi">Langsung ke koleksi</a>
+  <main>
+    <section id="beranda">
+      <header>
+        <a class="brand" href="#beranda"><b>MJ<span>.</span></b><span>The Multimedia Journal</span></a>
+        <nav aria-label="Navigasi utama">
+          <a href="#beranda" aria-current="location">Beranda</a>
+          <a href="#koleksi">Koleksi</a>
+          <a href="#tentang">Tentang</a>
+        </nav>
+      </header>
+      <div class="hero">
+        <div class="still-life" aria-hidden="true">
+          <img class="news" src="assets/decorations/news.webp" alt="">
+          <img class="sprig" src="assets/decorations/olive.webp" alt="">
+          <img class="pen" src="assets/decorations/pen.svg" alt="">
+        </div>
+        <div class="opening">
+          <div class="album" aria-label="Pilihan latihan">
+            <img class="seal" src="assets/decorations/seal.svg" alt="">
+          </div>
+          <div class="intro">
+            <p class="label ruled">Personal Academic Archive</p>
+            <h1>The Multimedia<br><em>Journal.<svg aria-hidden="true" viewBox="0 0 330 17"><path d="M2 13Q126 -6 324 6Q147 2 2 13M37 15Q167 1 302 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></em></h1>
+            <p class="author">Muhammad Syekh Assegaf</p>
+            <p class="course">Mata Kuliah <strong>Jaringan Multimedia</strong></p>
+            <p class="lead">Kumpulan perjalanan belajar dan eksplorasi melalui 12 latihan multimedia.</p>
+            <a class="action explore" href="#koleksi">Jelajahi Koleksi <svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 1v17m-7-7 7 7 7-7"/></svg></a>
+          </div>
+        </div>
+        <img class="lens" src="assets/decorations/lens.webp" alt="">
+      </div>
+    </section>
+    <section id="koleksi" aria-labelledby="collection">
+      <div class="board-heading">
+        <p class="label ruled">12 Latihan · Jaringan Multimedia</p>
+        <h2 id="collection">Koleksi <em>Latihan</em></h2>
+      </div>
+      <noscript>Aktifkan JavaScript untuk membuka koleksi latihan.</noscript>
+      <div class="board"></div>
+    </section>
+    <section id="tentang">
+      <div class="letter">
+        <p class="label ruled">Tentang Jurnal</p>
+        <h2>Muhammad Syekh Assegaf</h2>
+        <h3>Mata Kuliah Jaringan Multimedia</h3>
+        <p>Di jurnal ini saya menghimpun dua belas latihan selama perkuliahan, dari mengelola berkas multimedia hingga merancang permainan dan atlas sejarah interaktif.</p>
+        <span class="signature">M. Syekh Assegaf</span>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#beranda"><b>MJ<span>.</span></b><span>The Multimedia Journal</span></a><a href="#beranda">Kembali ke atas ↑</a></footer>
+  <dialog id="journal" aria-labelledby="title">
+    <div class="desk">
+      <div class="spread">
+        <button class="close" aria-label="Tutup jurnal" autofocus>×</button>
+        <article class="page left">
+          <p class="label" id="number"></p>
+          <h2 id="title"></h2>
+          <button class="print tape" aria-label="Perbesar tangkapan layar"><img alt="" id="cover"><span aria-hidden="true">⤢</span></button>
+          <p id="description"></p>
+          <div id="results"></div>
+        </article>
+        <article class="page right">
+          <p class="label">Catatan Praktikum</p>
+          <h2>Detail <em>Coding</em></h2>
+          <p id="tech"></p>
+          <p id="note"></p>
+          <div class="snippet"><b></b><pre><code></code></pre></div>
+          <a class="action" id="source">Lihat Detail Coding <span>→</span></a>
+        </article>
+      </div>
+      <div class="paging"><button id="prev">← <span>Sebelumnya</span></button><span id="position"></span><button id="next"><span>Berikutnya</span> →</button></div>
+    </div>
+  </dialog>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <button class="close" aria-label="Tutup pratinjau" autofocus>×</button>
+    <figure><img alt=""><figcaption><span id="galleryTitle"></span><div class="choices"></div></figcaption></figure>
+  </dialog>
+</body>
+</html>

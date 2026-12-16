@@ -1,0 +1,70 @@
+<?php
+include 'db.php';
+$result = $conn->query("SELECT * FROM multimedia ORDER BY uploaded_at DESC");
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar File Multimedia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <nav class="topbar">
+            <a class="brand" href="index.php">Multimedia Hub</a>
+            <a class="nav-link" href="index.php">Beranda</a>
+        </nav>
+        <section class="page-heading">
+            <div>
+                <h2>Daftar File Multimedia</h2>
+                <p>Kelola semua file multimedia yang sudah diunggah.</p>
+            </div>
+            <a class="button" href="upload.php">Upload Baru</a>
+        </section>
+
+        <?php if ($result && $result->num_rows > 0) { ?>
+            <section class="media-grid">
+                <?php while ($row = $result->fetch_assoc()) {
+                    $ext = strtolower($row['file_type']);
+                    $filePath = htmlspecialchars($row['file_path'], ENT_QUOTES, 'UTF-8');
+                ?>
+                    <article class="media-card">
+                        <h3><?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                        <p><?php echo nl2br(htmlspecialchars($row['description'], ENT_QUOTES, 'UTF-8')); ?></p>
+                        <p class="metadata">
+                            <strong>Tipe:</strong> <?php echo htmlspecialchars($row['file_type'], ENT_QUOTES, 'UTF-8'); ?><br>
+                            <strong>Upload:</strong> <?php echo htmlspecialchars($row['uploaded_at'], ENT_QUOTES, 'UTF-8'); ?>
+                        </p>
+
+                        <?php if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) { ?>
+                            <img class="preview" src="<?php echo $filePath; ?>" alt="<?php echo htmlspecialchars($row['title'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <?php } elseif (in_array($ext, ['mp4', 'webm'], true)) { ?>
+                            <video class="preview" controls>
+                                <source src="<?php echo $filePath; ?>" type="video/<?php echo htmlspecialchars($ext, ENT_QUOTES, 'UTF-8'); ?>">
+                            </video>
+                        <?php } elseif (in_array($ext, ['mp3', 'wav'], true)) { ?>
+                            <audio class="preview" controls>
+                                <source src="<?php echo $filePath; ?>" type="audio/<?php echo htmlspecialchars($ext, ENT_QUOTES, 'UTF-8'); ?>">
+                            </audio>
+                        <?php } else { ?>
+                            <a href="<?php echo $filePath; ?>" target="_blank" rel="noopener noreferrer">Download File</a>
+                        <?php } ?>
+
+                        <div class="card-actions">
+                            <a href="edit.php?id=<?php echo (int) $row['id']; ?>">Edit</a>
+                            <a href="delete.php?id=<?php echo (int) $row['id']; ?>" onclick="return confirm('Yakin ingin menghapus file ini?')">Hapus</a>
+                        </div>
+                    </article>
+                <?php } ?>
+            </section>
+        <?php } else { ?>
+            <div class="empty-state">
+                Belum ada file multimedia. <a href="upload.php">Upload file pertama</a>.
+            </div>
+        <?php } ?>
+    </main>
+</body>
+</html>

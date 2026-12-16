@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar File Multimedia</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="../../assets/vendor/supabase.js"></script>
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <main class="container">
+        <nav class="topbar">
+            <a class="brand" href="index.html">Multimedia Hub</a>
+            <a class="nav-link" href="index.html">Beranda</a>
+        </nav>
+        <section class="page-heading">
+            <div>
+                <h2>Daftar File Multimedia</h2>
+                <p>Kelola semua file multimedia yang sudah diunggah.</p>
+            </div>
+            <a class="button" href="upload.html">Upload Baru</a>
+        </section>
+
+        <p id="status" role="status"></p>
+        <section class="media-grid"></section>
+        <div class="empty-state" hidden>
+            Belum ada file multimedia. <a href="upload.html">Upload file pertama</a>.
+        </div>
+    </main>
+</body>
+</html>

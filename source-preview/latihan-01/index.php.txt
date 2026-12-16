@@ -1,0 +1,279 @@
+<?php
+include 'koneksi.php';
+
+$message = "";
+
+// Proses Upload
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['media_file'])) {
+    $title = trim($_POST['title']);
+    $file = $_FILES['media_file'];
+
+    $fileName = $file['name'];
+    $fileTmpName = $file['tmp_name'];
+    $fileSize = $file['size'];
+    $fileError = $file['error'];
+
+    // Ekstensi yang diizinkan (Gambar & Audio untuk keperluan game/web multimedia)
+    $allowedImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    $allowedAudio = ['mp3', 'wav', 'ogg'];
+
+    $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+    if ($fileError === 0) {
+        if (in_array($fileExt, array_merge($allowedImage, $allowedAudio))) {
+
+            // Batasan ukuran misal Max 5MB untuk optimasi jaringan
+            if ($fileSize <= 5 * 1024 * 1024) {
+
+                // Buat nama file unik untuk menghindari bentrok
+                $newFileName = uniqid('media_', true) . '.' . $fileExt;
+                $uploadDir = 'uploads/';
+
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
+
+                $fileDestination = $uploadDir . $newFileName;
+
+                if (move_uploaded_file($fileTmpName, $fileDestination)) {
+
+                    // Simpan ke database
+                    $stmt = $pdo->prepare(
+                        "INSERT INTO assets (title, file_name, file_type, file_size) 
+                         VALUES (?, ?, ?, ?)"
+                    );
+
+                    $stmt->execute([
+                        $title,
+                        $newFileName,
+                        $fileExt,
+                        $fileSize
+                    ]);
+
+                    $message = "<p style='color:green;'>Aset multimedia berhasil diunggah!</p>";
+
+                } else {
+                    $message = "<p style='color:red;'>Gagal memindahkan file ke direktori server.</p>";
+                }
+
+            } else {
+                $message = "<p style='color:red;'>Ukuran file terlalu besar! Maksimal 5MB.</p>";
+            }
+
+        } else {
+            $message = "<p style='color:red;'>Format file tidak didukung! Gunakan Gambar (JPG/PNG) atau Audio (MP3/WAV/OGG).</p>";
+        }
+
+    } else {
+        $message = "<p style='color:red;'>Terjadi kesalahan saat upload file.</p>";
+    }
+}
+
+// Ambil data aset dari database
+$stmt = $pdo->query("SELECT * FROM assets ORDER BY upload_date DESC");
+$assets = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Manajemen Aset Multimedia</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f4f9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #007BFF;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #007BFF;
+            color: white;
+        }
+
+        .preview {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Upload Aset Game & Web Multimedia</h2>
+
+        <?= $message; ?>
+
+        <form action="" method="POST" enctype="multipart/form-data">
+
+            <div class="form-group">
+                <label>Judul / Nama Aset:</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    required
+                    placeholder="Contoh: Background Musik / Karakter Sprite"
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Pilih File (Gambar/Audio):</label>
+
+                <input
+                    type="file"
+                    name="media_file"
+                    required
+                >
+            </div>
+
+            <button type="submit">Upload Aset</button>
+
+        </form>
+
+        <hr style="margin: 30px 0;">
+
+        <h3>Daftar Aset Tersimpan di Server</h3>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Preview / Media</th>
+                    <th>Judul</th>
+                    <th>Tipe</th>
+                    <th>Ukuran</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php if (empty($assets)): ?>
+
+                    <tr>
+                        <td colspan="6" style="text-align: center;">
+                            Belum ada aset yang diunggah.
+                        </td>
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php $no = 1; foreach ($assets as $asset): ?>
+
+                        <tr>
+
+                            <td><?= $no++; ?></td>
+
+                            <td>
+
+                                <?php
+                                $ext = strtolower($asset['file_type']);
+                                $filePath = 'uploads/' . $asset['file_name'];
+
+                                if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+
+                                    echo "<img src='$filePath' class='preview'>";
+
+                                } elseif (in_array($ext, ['mp3', 'wav', 'ogg'])) {
+
+                                    echo "<audio controls style='width: 150px;'>
+                                            <source src='$filePath' type='audio/$ext'>
+                                          </audio>";
+                                }
+                                ?>
+
+                            </td>
+
+                            <td>
+                                <?= htmlspecialchars($asset['title']); ?>
+                            </td>
+
+                            <td>
+                                <?= strtoupper($asset['file_type']); ?>
+                            </td>
+
+                            <td>
+                                <?= number_format($asset['file_size'] / 1024, 2); ?> KB
+                            </td>
+
+                            <td>
+                                <a href="<?= $filePath; ?>" target="_blank">
+                                    Buka File
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>

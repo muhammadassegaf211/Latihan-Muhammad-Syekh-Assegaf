@@ -1,0 +1,20 @@
+<?php
+include 'db.php';
+$id = $_GET['id'];
+
+$result = $conn->query("SELECT * FROM multimedia WHERE id=$id");
+$data = $result->fetch_assoc();
+$file = $data['file_path'];
+
+if ($file && file_exists($file)) {
+    unlink($file); // hapus file fisik
+}
+
+$sql = "DELETE FROM multimedia WHERE id=$id";
+if ($conn->query($sql) === TRUE) {
+    echo "File berhasil dihapus.<br>";
+    echo "<a href='list.php'>Kembali ke Daftar</a>";
+} else {
+    echo "Error: " . $conn->error;
+}
+?>

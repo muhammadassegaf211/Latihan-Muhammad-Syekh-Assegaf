@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TERRA | Explore the History of Our World</title>
+  <meta name="description" content="TERRA: atlas sejarah dunia interaktif. Putar globe 3D, pilih negara, dan baca peradaban, budaya, serta tempat bersejarahnya.">
+  <meta name="theme-color" content="#090B0B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090B0B'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23BDA477' stroke-width='1.5'/%3E%3Cpath d='M7 16h18M16 7c-4 5-4 13 0 18M16 7c4 5 4 13 0 18' fill='none' stroke='%23BDA477' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link href="../../assets/exercise-vendor/terra.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ikon SVG yang dipakai ulang -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <!-- NAVIGASI -->
+  <header class="site-header" id="site-header">
+    <a class="wordmark" href="#jelajahi" aria-label="TERRA, ke awal halaman">TERRA</a>
+    <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#jelajahi" data-spy="jelajahi">Jelajahi</a></li>
+        <li><a href="#peradaban" data-spy="peradaban">Peradaban</a></li>
+        <li><a href="#landmark" data-spy="landmark">Landmark</a></li>
+        <li><a href="#tentang" data-spy="tentang">Tentang</a></li>
+      </ul>
+      <div class="search" role="search">
+        <label class="visually-hidden" for="country-search">Cari negara</label>
+        <input id="country-search" type="search" placeholder="Cari negara" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+        <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+      </div>
+      <a class="nav-cta" href="login.html">Masuk</a>
+    </nav>
+    <button class="icon-button search-toggle" id="search-toggle" type="button" aria-label="Buka pencarian negara" aria-expanded="false"><svg width="20" height="20"><use href="#i-search"/></svg></button>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  </header>
+
+  <main id="main">
+    <!-- ================= BERANDA ================= -->
+    <div id="view-home">
+
+      <!-- 01 / HERO: bumi di tengah -->
+      <section class="hero" id="jelajahi" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true">
+          <i class="glow"></i>
+          <div class="layer l-sky"><canvas class="sky" id="sky"></canvas></div>
+          <div class="layer l-dust1"><i class="dust" id="dust1"></i></div>
+          <div class="layer l-dust2"><i class="dust" id="dust2"></i></div>
+        </div>
+        <div class="globe-stage" id="globe-stage">
+          <div id="globe" role="application" aria-label="Globe 3D interaktif. Seret untuk memutar, gulir atau tombol plus dan minus untuk zoom, klik negara untuk membuka catatannya."></div>
+          <p class="globe-status" id="globe-status" role="status">Memuat globe…</p>
+        </div>
+
+        <header class="hero-title" id="hero-titlebox">
+          <p class="eyebrow">A Journey Through Time</p>
+          <h1 id="hero-title" aria-label="TERRA"><span aria-hidden="true" style="--i:0">T</span><span aria-hidden="true" style="--i:1">E</span><span aria-hidden="true" style="--i:2">R</span><span aria-hidden="true" style="--i:3">R</span><span aria-hidden="true" style="--i:4">A</span></h1>
+          <p class="subtitle">Explore the History of Our World.</p>
+        </header>
+
+        <div class="hero-dock" id="hero-dock">
+          <!-- Pratinjau negara / daftar benua: panel tipis di atas dock, tidak mengubah posisi globe -->
+          <aside class="dossier" id="dossier" aria-live="polite" aria-label="Negara terpilih" hidden>
+            <div class="dossier-body" id="dossier-body"></div>
+          </aside>
+          <p class="drag-hint">Seret untuk memutar. Gulir untuk zoom. Klik sebuah negara.</p>
+          <div class="globe-controls" role="group" aria-label="Kontrol globe">
+            <button class="icon-button" id="zoom-out" type="button" aria-label="Perkecil"><svg width="20" height="20"><use href="#i-minus"/></svg></button>
+            <button class="icon-button" id="zoom-in" type="button" aria-label="Perbesar"><svg width="20" height="20"><use href="#i-plus"/></svg></button>
+            <button class="icon-button" id="globe-reset" type="button" aria-label="Atur ulang tampilan"><svg width="20" height="20"><use href="#i-reset"/></svg></button>
+            <button class="icon-button" id="rotate-toggle" type="button" aria-label="Jeda rotasi otomatis" aria-pressed="true"><svg width="20" height="20"><use href="#i-pause"/></svg></button>
+            <button class="icon-button" id="fullscreen-toggle" type="button" aria-label="Layar penuh" aria-pressed="false"><svg width="20" height="20"><use href="#i-expand"/></svg></button>
+          </div>
+          <p class="readout" id="readout" aria-hidden="true">00.0° U   000.0° T</p>
+          <nav class="continent-index" id="continent-index" aria-label="Indeks benua"></nav>
+        </div>
+      </section>
+
+      <!-- 02 / PERADABAN: pameran sinematik (dibangun oleh script.js) -->
+      <section class="scenes" id="peradaban" aria-label="Jejak peradaban"></section>
+
+      <!-- 03 / LANDMARK -->
+      <section class="scenes landmark" id="landmark" aria-label="Landmark bersejarah"></section>
+
+      <!-- 04 / LINIMASA -->
+      <section class="waktu" id="waktu" aria-labelledby="waktu-title">
+        <header class="section-head reveal">
+          <p class="label"><span>04</span> / PERJALANAN MELINTASI WAKTU</p>
+          <h2 id="waktu-title">Tujuh titik, lima ribu tahun</h2>
+          <p class="section-intro">Peristiwa terpilih dari peradaban berbeda, disusun berurutan. Setiap catatan berasal dari artikel sejarah Wikipedia Indonesia.</p>
+        </header>
+        <ol class="tl-list" id="tl-list"></ol>
+      </section>
+
+      <!-- 05 / DIREKTORI -->
+      <section class="direktori" id="direktori" aria-labelledby="dir-title">
+        <header class="section-head reveal">
+          <p class="label"><span>05</span> / EXPLORE MORE</p>
+          <h2 id="dir-title">Seluruh negara dalam satu indeks</h2>
+          <p class="section-intro">Negara kecil sulit diklik pada globe. Cari atau pilih dari daftar, semuanya terhubung ke catatan negara.</p>
+        </header>
+        <div class="dir-tools">
+          <div class="dir-filter">
+            <label for="dir-search" class="visually-hidden">Saring daftar negara</label>
+            <input id="dir-search" type="search" placeholder="Saring daftar negara" autocomplete="off">
+            <p id="dir-count" class="source" role="status"></p>
+          </div>
+          <div class="dir-chips" id="dir-chips" role="group" aria-label="Saring menurut benua"></div>
+        </div>
+        <div class="dir-groups" id="dir-groups"></div>
+      </section>
+    </div>
+
+    <!-- ================= TAMPILAN NEGARA ================= -->
+    <article id="view-country" hidden tabindex="-1"></article>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="tentang">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="footer-kicker">Atlas sejarah dunia</p>
+        <p class="footer-lede">Putar bumi, pilih sebuah negara, lalu baca sejarahnya. Teks dibaca langsung dari Wikipedia Indonesia dan Wikidata saat negara dibuka; yang ditulis di sini hanya ringkasan enam negara unggulan, lengkap dengan tautan sumbernya.</p>
+      </div>
+      <nav class="footer-col" aria-label="Navigasi footer">
+        <h2>Jelajah</h2>
+        <ul>
+          <li><a href="#jelajahi">Globe</a></li>
+          <li><a href="#peradaban">Peradaban</a></li>
+          <li><a href="#landmark">Landmark</a></li>
+          <li><a href="#waktu">Linimasa</a></li>
+          <li><a href="#direktori">Semua negara</a></li>
+          <li><a href="login.html">Masuk</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2>Sumber data</h2>
+        <ul>
+          <li><a href="https://id.wikipedia.org" target="_blank" rel="noopener">Wikipedia Indonesia</a></li>
+          <li><a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a></li>
+          <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></li>
+          <li><a href="https://globe.gl" target="_blank" rel="noopener">Globe.gl</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2>Foto dan lisensi</h2>
+        <p>Foto dari <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>; pencipta dan lisensi tercantum di bawah setiap foto. Tekstur bumi: NASA Blue Marble lewat three-globe (MIT). Bendera: flagcdn.com.</p>
+        <details class="credits">
+          <summary>Daftar kredit foto</summary>
+          <ul id="credit-list"></ul>
+        </details>
+      </div>
+    </div>
+    <p class="footer-mark" aria-hidden="true">TERRA</p>
+    <div class="footer-bottom">
+      <p class="copyright">© 2026 TERRA, proyek pembelajaran frontend. Autentikasi dan dasbor admin hanyalah prototipe.</p>
+      <button type="button" class="to-top" id="to-top"><svg width="18" height="18" aria-hidden="true"><use href="#i-up"/></svg>Kembali ke atas</button>
+    </div>
+  </footer>
+
+  <!-- Dialog landmark -->
+  <dialog id="landmark-dialog" aria-label="Detail landmark">
+    <form method="dialog"><button class="dialog-close" aria-label="Tutup">Tutup</button></form>
+    <div id="landmark-dialog-body"></div>
+  </dialog>
+
+  <!-- Lightbox -->
+  <dialog id="lightbox" aria-label="Pratinjau gambar">
+    <form method="dialog"><button class="dialog-close" aria-label="Tutup pratinjau">Tutup</button></form>
+    <figure id="lightbox-figure"></figure>
+    <div class="lightbox-nav">
+      <button type="button" id="lightbox-prev">Sebelumnya</button>
+      <button type="button" id="lightbox-next">Berikutnya</button>
+    </div>
+  </dialog>
+
+  <!-- Semua skrip adalah skrip klasik (bukan module) dan dimuat berurutan, agar jalan di file:/// -->
+  <script src="assets/data/countries.js"></script>
+  <script src="assets/data/content.js"></script>
+  <script src="assets/textures/textures.js"></script>
+  <script src="assets/vendor/globe.gl.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/:page(viewer)/",
+      "destination": "/:page.html",
+      "permanent": false
+    },
+    {
+      "source": "/exercises/latihan-10/:page(admin|login|register)/",
+      "destination": "/exercises/latihan-10/:page.html",
+      "permanent": false
+    },
+    {
+      "source": "/exercises/latihan-12/:page(edit|list|upload)/",
+      "destination": "/exercises/latihan-12/:page.html",
+      "permanent": false
+    }
+  ]
+}

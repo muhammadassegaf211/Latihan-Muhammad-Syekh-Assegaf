@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Neon Arcade (Pure Vanilla)</title>
+<style>
+/* Base Reset & Variables */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+:root {
+  --bg-color: #060913;
+  --panel-bg: rgba(15, 23, 42, 0.75);
+  --neon-green: #10b981;
+  --neon-green-glow: rgba(16, 185, 129, 0.6);
+  --neon-pink: #ec4899;
+  --neon-pink-glow: rgba(236, 72, 153, 0.6);
+  --neon-cyan: #06b6d4;
+  --text-main: #f3f4f6;
+  --text-sub: #94a3b8;
+  --border-color: #1e293b;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color); color: var(--text-main); min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 1rem; touch-action: manipulation; overflow-x: hidden;
+}
+/* Typography & Glows */
+.arcade-title { font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green-glow); display: flex; align-items: center; gap: 0.5rem; }
+.pink-text { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink-glow); }
+.cyan-text { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(6, 182, 212, 0.6); }
+/* Header Layout */
+header { width: 100%; max-width: 480px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem; }
+.controls-top { display: flex; align-items: center; gap: 0.5rem; }
+/* Button & Inputs Styling */
+button, select { background: #1e293b; color: var(--text-main); border: 1px solid #334155; padding: 0.4rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; transition: all 0.15s ease; }
+button:hover, select:hover { background: #334155; border-color: var(--neon-green); }
+button:active { transform: scale(0.96); }
+select { color: var(--neon-green); outline: none; }
+/* Main Container */
+main { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
+/* Score Display Bar */
+.score-bar { width: 100%; background: var(--panel-bg); border: 1px solid var(--border-color); backdrop-filter: blur(8px); border-top-left-radius: 0.75rem; border-top-right-radius: 0.75rem; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.score-box { display: flex; flex-direction: column; }
+.score-label { font-size: 0.65rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1px; }
+.score-value { font-family: monospace; font-size: 1.25rem; font-weight: bold; }
+/* Canvas Shell */
+.canvas-wrapper { position: relative; width: 100%; aspect-ratio: 1 / 1; border: 2px solid rgba(16, 185, 129, 0.5); box-shadow: 0 0 20px var(--neon-green-glow); border-radius: 0.75rem; overflow: hidden; background: #040604; }
+canvas { display: block; width: 100%; height: 100%; }
+/* Overlay System */
+.overlay { position: absolute; inset: 0; background: rgba(4, 6, 13, 0.88); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; text-align: center; z-index: 10; transition: opacity 0.2s ease; }
+.overlay.hidden { display: none; }
+.overlay h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+.overlay p { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 1.25rem; max-width: 260px; line-height: 1.3; }
+.btn-primary { background: var(--neon-green); color: #040604; font-weight: 800; padding: 0.75rem 1.5rem; border: none; border-radius: 0.6rem; box-shadow: 0 0 15px var(--neon-green-glow); }
+.btn-primary:hover { background: #34d399; }
+.final-score-card { background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem 1.25rem; width: 100%; max-width: 240px; margin-bottom: 1.25rem; }
+.final-score-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin: 0.25rem 0; }
+/* Controls Bottom Bar */
+.action-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; }
+.instructions { font-size: 0.75rem; color: var(--text-sub); }
+kbd { background: #1e293b; border: 1px solid #334155; padding: 0.1rem 0.3rem; border-radius: 0.2rem; color: var(--text-main); font-size: 0.7rem; }
+/* Mobile Touch D-Pad */
+.dpad-container { width: 100%; max-width: 220px; margin-top: 0.75rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.dpad-btn { aspect-ratio: 1 / 1; background: rgba(30, 41, 59, 0.7); border: 1.5px solid #334155; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; color: var(--text-main); cursor: pointer; }
+.dpad-btn:active { background: var(--neon-green-glow); border-color: var(--neon-green); }
+.dpad-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.dpad-center { background: transparent; border: none; cursor: default; }
+footer { font-size: 0.75rem; color: var(--text-sub); margin-top: 0.75rem; }
+@media (max-width: 380px) { body { padding: 0.65rem; } .arcade-title { font-size: 1.2rem; } button, select { font-size: 0.75rem; padding: 0.35rem 0.5rem; } }
+</style>
+</head>
+<body>
+<!-- Header Section -->
+<header>
+  <div class="arcade-title">
+    <!-- Native SVG Icon -->
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M12 2c5.5 0 8 3.5 8 7 0 4.5-5 6-5 9 0 2.5 3 3 5 3"></path>
+      <circle cx="12" cy="5" r="1.5" fill="currentColor"></circle>
+    </svg>
+    SNAKE<span class="pink-text">.NEON</span>
+  </div>
+  <div class="controls-top">
+    <!-- Mute Audio Button -->
+    <button id="soundToggle" aria-label="Toggle sound">
+      <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span id="soundText">Audio On</span>
+    </button>
+    <!-- Difficulty Selector -->
+    <select id="difficultySelect" aria-label="Tingkat kesulitan">
+      <option value="EASY">Pelan</option>
+      <option value="MEDIUM" selected>Normal</option>
+      <option value="HARD">Cepat</option>
+      <option value="INSANE">Gila!</option>
+    </select>
+  </div>
+</header>
+
+<!-- Main Game Section -->
+<main>
+  <!-- Score Bar -->
+  <div class="score-bar">
+    <div class="score-box">
+      <span class="score-label">Skor</span>
+      <span id="scoreDisplay" class="score-value cyan-text">0000</span>
+    </div>
+    <div class="score-box" style="align-items: flex-end;">
+      <span class="score-label">Rekor Tertinggi</span>
+      <span id="highScoreDisplay" class="score-value pink-text">0000</span>
+    </div>
+  </div>
+
+  <!-- Canvas and Overlay Area -->
+  <div class="canvas-wrapper" id="canvasWrapper">
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <!-- Overlay: Start Screen -->
+    <div id="startOverlay" class="overlay">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" style="margin-bottom: 0.5rem;">
+        <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+        <path d="M6 12h4m-2-2v4m6-2h.01M17 11h.01"></path>
+      </svg>
+      <h2 class="cyan-text">SIAP BERMAIN?</h2>
+      <p>Gunakan Panah / Keyboard atau D-Pad Layar untuk Bergerak.</p>
+      <button id="startButton" class="btn-primary">MULAI GAME</button>
+    </div>
+    <!-- Overlay: Pause Screen -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <h2 style="color: #f59e0b;">GAME DI-PAUSE</h2>
+      <p>Tekan <kbd>Spasi</kbd> atau tombol di bawah untuk melanjutkan.</p>
+      <button id="resumeButton" class="btn-primary" style="background: #f59e0b; box-shadow: 0 0 15px rgba(245, 158, 11, 0.5);">LANJUTKAN</button>
+    </div>
+    <!-- Overlay: Game Over Screen -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <h2 class="pink-text">GAME OVER</h2>
+      <p id="gameOverReason">Kamu menabrak rintangan!</p>
+      <div class="final-score-card">
+        <div class="final-score-row"><span>Skor Akhir:</span><span id="finalScore" class="cyan-text" style="font-weight: bold;">0</span></div>
+        <div class="final-score-row"><span>Rekor Terbaik:</span><span id="finalHighScore" class="pink-text" style="font-weight: bold;">0</span></div>
+      </div>
+      <button id="restartButton" class="btn-primary">COBA LAGI</button>
+    </div>
+  </div>
+
+  <!-- Action Control Bar -->
+  <div class="action-bar">
+    <button id="pauseBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      Pause (Spasi)
+    </button>
+    <div class="instructions">Arah: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> atau <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+  </div>
+
+  <!-- Mobile Touch D-Pad -->
+  <div class="dpad-container">
+    <div></div>
+    <button id="btnUp" class="dpad-btn" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 4 4 13h5v7h6v-7h5z"></path></svg></button>
+    <div></div>
+    <button id="btnLeft" class="dpad-btn" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M4 12 13 4v5h7v6h-7v5z"></path></svg></button>
+    <div class="dpad-center"></div>
+    <button id="btnRight" class="dpad-btn" aria-label="Right"><svg viewBox="0 0 24 24"><path d="m20 12-9-8v5H4v6h7v5z"></path></svg></button>
+    <div></div>
+    <button id="btnDown" class="dpad-btn" aria-label="Down"><svg viewBox="0 0 24 24"><path d="m12 20 8-9h-5V4H9v7H4z"></path></svg></button>
+    <div></div>
+  </div>
+</main>
+<footer>Pure Vanilla HTML5 &amp; Native Web Audio API</footer>
+
+<!-- Native JavaScript Engine -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  // DOM Elements
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const highScoreDisplay = document.getElementById('highScoreDisplay');
+  const finalScore = document.getElementById('finalScore');
+  const finalHighScore = document.getElementById('finalHighScore');
+  const gameOverReason = document.getElementById('gameOverReason');
+  const startOverlay = document.getElementById('startOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const startButton = document.getElementById('startButton');
+  const resumeButton = document.getElementById('resumeButton');
+  const restartButton = document.getElementById('restartButton');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const soundToggle = document.getElementById('soundToggle');
+  const soundIcon = document.getElementById('soundIcon');
+  const soundText = document.getElementById('soundText');
+  const difficultySelect = document.getElementById('difficultySelect');
+  const btnUp = document.getElementById('btnUp');
+  const btnDown = document.getElementById('btnDown');
+  const btnLeft = document.getElementById('btnLeft');
+  const btnRight = document.getElementById('btnRight');
+
+  // Game Logic Variables
+  const GRID_SIZE = 20;
+  let TILE_SIZE = canvas.width / GRID_SIZE;
+  let snake = [];
+  let food = { x: 0, y: 0, type: 'normal' };
+  let direction = { x: 1, y: 0 };
+  let nextDirection = { x: 1, y: 0 };
+  let score = 0;
+  let highScore = parseInt(localStorage.getItem('snake_vanilla_highscore')) || 0;
+  let gameInterval = null;
+  let isRunning = false;
+  let isPaused = false;
+  let soundEnabled = true;
+  const SPEED_SETTINGS = { EASY: 80, MEDIUM: 100, HARD: 70, INSANE: 45 };
+  let currentSpeed = SPEED_SETTINGS.MEDIUM;
+
+  // Native Web Audio API Audio Synthesizer
+  let audioCtx = null;
+  function initAudioContext() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playSoundEffect(type) {
+    if (!soundEnabled) return;
+    initAudioContext();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'eat') {
+      // Quick beep
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now); // C5
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.08); // G5
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    } else if (type === 'eat-special') {
+      // High melody beep for special food
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(659.25, now); // E5
+      osc.frequency.setValueAtTime(880, now + 0.06); // A5
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'gameover') {
+      // Low pitch buzz
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now); // A3
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (type === 'click') {
+      // Soft UI click
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    }
+  }
+
+  // Game Methods
+  function updateScoreUI() {
+    scoreDisplay.textContent = score.toString().padStart(4, '0');
+    highScoreDisplay.textContent = highScore.toString().padStart(4, '0');
+  }
+
+  function resetGame() {
+    snake = [ { x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 } ];
+    direction = { x: 1, y: 0 };
+    nextDirection = { x: 1, y: 0 };
+    score = 0;
+    updateScoreUI();
+    spawnFood();
+  }
+
+  function startGame() {
+    playSoundEffect('click');
+    resetGame();
+    startOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    isRunning = true;
+    isPaused = false;
+    currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(gameLoop, currentSpeed);
+  }
+
+  function pauseGame() {
+    if (!isRunning) return;
+    playSoundEffect('click');
+    if (isPaused) {
+      isPaused = false;
+      pauseOverlay.classList.add('hidden');
+      gameInterval = setInterval(gameLoop, currentSpeed);
+    } else {
+      isPaused = true;
+      pauseOverlay.classList.remove('hidden');
+      clearInterval(gameInterval);
+    }
+  }
+
+  function triggerGameOver(reason) {
+    isRunning = false;
+    clearInterval(gameInterval);
+    playSoundEffect('gameover');
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('snake_vanilla_highscore', highScore);
+      updateScoreUI();
+    }
+    gameOverReason.textContent = reason || 'Kamu menabrak rintangan!';
+    finalScore.textContent = score.toString().padStart(4, '0');
+    finalHighScore.textContent = highScore.toString().padStart(4, '0');
+    gameOverOverlay.classList.remove('hidden');
+  }
+
+  function spawnFood() {
+    let valid = false;
+    while (!valid) {
+      const fx = Math.floor(Math.random() * GRID_SIZE);
+      const fy = Math.floor(Math.random() * GRID_SIZE);
+      const onSnake = snake.some(segment => segment.x === fx && segment.y === fy);
+      if (!onSnake) {
+        food.x = fx;
+        food.y = fy;
+        food.type = Math.random() < 0.2 ? 'special' : 'normal';
+        valid = true;
+      }
+    }
+  }
+
+  function gameLoop() {
+    direction = { ...nextDirection };
+    const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+    // Dinding
+    if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+      triggerGameOver('Kamu Menabrak Dinding!');
+      return;
+    }
+
+    // Nabrak Ekor
+    for (let i = 0; i < snake.length; i++) {
+      if (snake[i].x === head.x && snake[i].y === head.y) {
+        triggerGameOver('Kamu Menabrak Ekor Sendiri!');
+        return;
+      }
+    }
+
+    snake.unshift(head);
+    // Makan Food
+    if (head.x === food.x && head.y === food.y) {
+      if (food.type === 'special') {
+        score += 30;
+        playSoundEffect('eat-special');
+      } else {
+        score += 10;
+        playSoundEffect('eat');
+      }
+      if (score > highScore) highScore = score;
+      updateScoreUI();
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  // Rendering Canvas Graphics
+  function draw() {
+    ctx.fillStyle = '#040604';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw Grid Lines
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * TILE_SIZE, 0);
+      ctx.lineTo(i * TILE_SIZE, canvas.height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i * TILE_SIZE);
+      ctx.lineTo(canvas.width, i * TILE_SIZE);
+      ctx.stroke();
+    }
+
+    // Draw Food
+    if (food.type === 'special') {
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#ec4899';
+      ctx.fillStyle = '#ec4899';
+      ctx.beginPath();
+      ctx.arc(food.x * TILE_SIZE + TILE_SIZE / 2, food.y * TILE_SIZE + TILE_SIZE / 2, (TILE_SIZE / 2) - 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#10b981';
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(food.x * TILE_SIZE + 3, food.y * TILE_SIZE + 3, TILE_SIZE - 6, TILE_SIZE - 6);
+    }
+
+    // Draw Snake
+    snake.forEach((segment, index) => {
+      if (index === 0) {
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#34d399';
+        ctx.fillStyle = '#34d399';
+      } else {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = index % 2 === 0 ? '#10b981' : '#059669';
+      }
+      const x = segment.x * TILE_SIZE + 1;
+      const y = segment.y * TILE_SIZE + 1;
+      const size = TILE_SIZE - 2;
+      ctx.fillRect(x, y, size, size);
+
+      // Eye Detail for Head
+      if (index === 0) {
+        ctx.fillStyle = '#040604';
+        const eOffset = 4;
+        const eSize = 3;
+        let eye1X = x + eOffset, eye1Y = y + eOffset;
+        let eye2X = x + size - eOffset - eSize, eye2Y = y + eOffset;
+        if (direction.x === 1) {
+          eye1X = x + size - eOffset - eSize; eye1Y = y + eOffset;
+          eye2X = x + size - eOffset - eSize; eye2Y = y + size - eOffset - eSize;
+        } else if (direction.x === -1) {
+          eye1X = x + eOffset; eye1Y = y + eOffset;
+          eye2X = x + eOffset; eye2Y = y + size - eOffset - eSize;
+        } else if (direction.y === 1) {
+          eye1X = x + eOffset; eye1Y = y + size - eOffset - eSize;
+          eye2X = x + size - eOffset - eSize; eye2Y = y + size - eOffset - eSize;
+        }
+        ctx.fillRect(eye1X, eye1Y, eSize, eSize);
+        ctx.fillRect(eye2X, eye2Y, eSize, eSize);
+      }
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  // Controls
+  function setDirection(newX, newY) {
+    if (newX !== 0 && direction.x === -newX) return;
+    if (newY !== 0 && direction.y === -newY) return;
+    nextDirection = { x: newX, y: newY };
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+    if (!isRunning && (e.key === 'Enter' || e.key === ' ')) {
+      if (gameOverOverlay.classList.contains('hidden')) startGame();
+      return;
+    }
+    switch (e.key) {
+      case 'ArrowUp': case 'w': case 'W': setDirection(0, -1); break;
+      case 'ArrowDown': case 's': case 'S': setDirection(0, 1); break;
+      case 'ArrowLeft': case 'a': case 'A': setDirection(-1, 0); break;
+      case 'ArrowRight': case 'd': case 'D': setDirection(1, 0); break;
+      case ' ': pauseGame(); break;
+    }
+  });
+
+  // D-Pad touch controls
+  btnUp.addEventListener('click', () => setDirection(0, -1));
+  btnDown.addEventListener('click', () => setDirection(0, 1));
+  btnLeft.addEventListener('click', () => setDirection(-1, 0));
+  btnRight.addEventListener('click', () => setDirection(1, 0));
+
+  // UI Action Buttons
+  startButton.addEventListener('click', startGame);
+  restartButton.addEventListener('click', startGame);
+  resumeButton.addEventListener('click', pauseGame);
+  pauseBtn.addEventListener('click', pauseGame);
+
+  // Mute / Unmute Toggle
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled) {
+      soundText.textContent = 'Audio On';
+      soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      playSoundEffect('click');
+    } else {
+      soundText.textContent = 'Audio Off';
+      soundIcon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+    }
+  });
+
+  difficultySelect.addEventListener('change', () => {
+    playSoundEffect('click');
+    if (isRunning && !isPaused) {
+      currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+      clearInterval(gameInterval);
+      gameInterval = setInterval(gameLoop, currentSpeed);
+    }
+  });
+
+  // Canvas Resize Handling
+  function handleResize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const size = Math.floor(rect.width);
+    canvas.width = size;
+    canvas.height = size;
+    TILE_SIZE = canvas.width / GRID_SIZE;
+    if (!isRunning) draw();
+  }
+  window.addEventListener('resize', handleResize);
+
+  // Init Score UI & Initial Frame
+  updateScoreUI();
+  handleResize();
+  draw();
+});
+</script>
+</body>
+</html>

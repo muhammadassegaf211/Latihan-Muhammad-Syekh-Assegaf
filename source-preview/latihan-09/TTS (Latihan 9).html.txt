@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teka-Teki Silang Indonesia - 30 Soal</title>
+
+<style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --ink: #1e293b;
+  --muted: #718096;
+  --line: #e1e7f0;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --filled: #dbeafe;
+  --hint: #fff1c7;
+  --wrong: #fee2e2;
+  --cell: #ffffff;
+  --cell-border: #d5deeb;
+}
+
+[data-theme="dark"] {
+  --bg: #070f1d;
+  --surface: #0d192c;
+  --ink: #f1f6ff;
+  --muted: #a4b5d0;
+  --line: #263956;
+  --accent: #78b0ff;
+  --accent-hover: #9ac5ff;
+  --filled: #244c7a;
+  --hint: #65542e;
+  --wrong: #633747;
+  --cell: #14243d;
+  --cell-border: #385273;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  background: var(--bg);
+  transition: background .2s, color .2s;
+}
+
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 26px;
+}
+
+.header {
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -.5px;
+}
+
+.header p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.toolbar {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#hint,
+#check {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+#hint:hover,
+#check:hover {
+  background: var(--accent-hover);
+  color: white;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  flex: 1;
+  min-width: 130px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px 16px;
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.stat strong {
+  font-size: 1.35rem;
+}
+
+.main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  align-items: start;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.board-card {
+  min-width: 0;
+}
+
+.grid-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#grid {
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  margin: 0 auto;
+}
+
+.square {
+  width: 30px;
+  height: 30px;
+  position: relative;
+  border-radius: 5px;
+  background: #303a35;
+  border: 1px solid #303a35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.square.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.square input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--cell-border);
+  background: var(--cell);
+  color: var(--ink);
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 750;
+  padding: 0;
+  border-radius: 3px;
+  outline: none;
+}
+
+.square input:focus {
+  background: #f5f8e9;
+  color: #27332f;
+  outline: 2px solid var(--accent);
+  z-index: 2;
+}
+
+.square input.correct {
+  background: var(--filled);
+  color: #e4f1ff;
+  border-color: var(--filled);
+}
+
+.square input.hinted {
+  background: var(--hint);
+  color: #fff0c2;
+  border-color: var(--hint);
+}
+
+.square input.wrong {
+  background: var(--wrong);
+  border-color: #e8aaaa;
+  color: #ffe5eb;
+}
+
+.num {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 8px;
+  line-height: 1;
+  color: #f7f7f7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.clue-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.clue-group h3 {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.clue-list {
+  display: grid;
+  gap: 7px;
+}
+
+.clue {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 9px;
+  text-align: left;
+  padding: 10px;
+  font-size: .87rem;
+  box-shadow: none;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.clue:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.clue.active {
+  border: 2px solid var(--accent);
+  background: var(--filled);
+}
+
+.clue.done {
+  text-decoration: line-through;
+  opacity: .6;
+}
+
+.clue small {
+  color: var(--muted);
+}
+
+#message {
+  min-height: 28px;
+  font-weight: 650;
+  margin-top: 13px;
+  font-size: .9rem;
+}
+
+.hint-text {
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+.score-card h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+#solvedList {
+  padding-left: 20px;
+  margin: 0;
+  max-height: 45vh;
+  overflow: auto;
+}
+
+#solvedList li {
+  margin: 8px 0;
+  color: var(--accent);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+@media(max-width: 960px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .clue-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media(max-width: 580px) {
+  main {
+    padding: 12px;
+  }
+
+  .header {
+    padding: 19px;
+  }
+
+  .clue-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .square {
+    width: 26px;
+    height: 26px;
+  }
+
+  .toolbar button {
+    flex: 1 1 auto;
+  }
+
+  .card {
+    padding: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header class="header">
+  <h1>🧩 Teka-Teki Silang: Jelajah Wawasan</h1>
+  <p>30 tantangan pengetahuan umum • Uji wawasanmu lewat satu papan TTS</p>
+</header>
+
+<div class="toolbar">
+  <button id="theme">🌗 Ganti Tema</button>
+  <button id="hint">💡 Bantu 1 Huruf</button>
+  <button id="check">✔ Periksa Jawaban</button>
+  <button id="show">🔎 Tampilkan Jawaban</button>
+  <button id="restart">↻ Acak & Mulai Ulang</button>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <small>Skor</small>
+    <strong id="score">0</strong>
+  </div>
+  <div class="stat">
+    <small>Terjawab</small>
+    <strong id="progress">0 / 30</strong>
+  </div>
+  <div class="stat">
+    <small>Kata dipilih</small>
+    <strong id="activeLabel">—</strong>
+  </div>
+</div>
+
+<div class="main-layout">
+
+<section class="card board-card">
+  <div class="grid-scroll">
+    <div id="grid"></div>
+  </div>
+
+  <div id="message" role="status" aria-live="polite"></div>
+
+  <p class="hint-text">
+    Klik nomor petunjuk atau salah satu kotak untuk memilih kata.
+    Huruf yang benar akan tersimpan; kotak pada kata lain yang
+    berpotongan tetap bisa diisi saat kata tersebut dipilih.
+  </p>
+
+  <div class="clue-columns">
+    <div class="clue-group">
+      <h3>➡ Mendatar</h3>
+      <div id="across" class="clue-list"></div>
+    </div>
+
+    <div class="clue-group">
+      <h3>⬇ Menurun</h3>
+      <div id="down" class="clue-list"></div>
+    </div>
+  </div>
+</section>
+
+<aside class="card score-card">
+  <h2>🏆 Kata Terjawab</h2>
+  <ol id="solvedList"></ol>
+  <p class="hint-text">
+    Skor +10 per jawaban benar. Bantu huruf mengurangi nilai
+    kata tersebut menjadi +8. Jika jawaban benar, kata dikunci
+    dan kata lain yang belum terjawab tetap tersedia di papan.
+  </p>
+</aside>
+
+</div>
+</main>
+
+<script>
+"use strict";
+
+const questions=[
+ {a:"KOMPAS",q:"Alat penunjuk arah yang membantu seseorang menentukan utara dan selatan."},
+ {a:"SAMUDRA",q:"Hamparan air asin yang sangat luas dan lebih besar daripada laut."},
+ {a:"ASEAN",q:"Organisasi kerja sama negara-negara di kawasan Asia Tenggara."},
+ {a:"BORNEO",q:"Nama lain Pulau Kalimantan yang dikenal secara internasional."},
+ {a:"YOGYA",q:"Kota di Indonesia yang terkenal dengan Malioboro dan gudeg."},
+ {a:"CENDRAWASIH",q:"Burung khas Papua yang terkenal karena keindahan bulunya."},
+ {a:"RUMAHADAT",q:"Bangunan tradisional yang menjadi ciri khas suatu daerah."},
+ {a:"WAYANG",q:"Seni pertunjukan tradisional yang menggunakan tokoh boneka."},
+ {a:"GAMELAN",q:"Ansambel musik tradisional yang banyak menggunakan alat perkusi."},
+ {a:"SATE",q:"Hidangan potongan daging yang ditusuk dan dibakar."},
+ {a:"PEMPEK",q:"Makanan khas Palembang yang biasanya disajikan dengan kuah cuko."},
+ {a:"KOPI",q:"Minuman yang dibuat dari biji tanaman yang disangrai dan digiling."},
+ {a:"TERUMBU",q:"Struktur bawah laut yang terbentuk dari kumpulan karang."},
+ {a:"MANGROVE",q:"Hutan pesisir yang tumbuh di wilayah pasang surut air laut."},
+ {a:"GEMPA",q:"Getaran pada permukaan bumi akibat pelepasan energi dari dalam bumi."},
+ {a:"VULKANO",q:"Istilah lain yang berkaitan dengan gunung api."},
+ {a:"ATMOSFER",q:"Lapisan gas yang menyelimuti planet Bumi."},
+ {a:"PLANET",q:"Benda langit yang mengorbit bintang dan tidak memancarkan cahaya sendiri."},
+ {a:"SATELIT",q:"Benda yang bergerak mengelilingi planet, baik alami maupun buatan."},
+ {a:"OKSIGEN",q:"Gas di udara yang dibutuhkan manusia untuk bernapas."},
+ {a:"EKOSISTEM",q:"Kesatuan hubungan antara makhluk hidup dan lingkungan tempatnya berada."},
+ {a:"FOTOSINTESIS",q:"Proses tumbuhan membuat makanan dengan bantuan cahaya matahari."},
+ {a:"MIKROSKOP",q:"Alat untuk mengamati benda yang ukurannya sangat kecil."},
+ {a:"TERMOMETER",q:"Alat yang digunakan untuk mengukur suhu."},
+ {a:"KALENDER",q:"Sistem penanggalan yang menunjukkan hari, bulan, dan tahun."},
+ {a:"PERPUSTAKAAN",q:"Tempat untuk membaca dan meminjam berbagai koleksi buku."},
+ {a:"PETA",q:"Gambaran suatu wilayah pada bidang datar dengan skala tertentu."},
+ {a:"DEMOKRASI",q:"Sistem pemerintahan yang memberi ruang bagi rakyat untuk berpartisipasi."},
+ {a:"KOPERASI",q:"Badan usaha yang beranggotakan orang-orang dengan asas kekeluargaan."},
+ {a:"LITERASI",q:"Kemampuan memahami, mengolah, dan menggunakan informasi dari bacaan."}
+];
+
+const $=id=>document.getElementById(id);
+const SIZE=41;
+
+let layout=[],placed=[],map={},active=null;
+let score=0,solved=new Set(),hinted=new Set(),dark=false;
+
+function empty(){
+ return Array.from({length:SIZE},()=>Array(SIZE).fill(null));
+}
+
+function fits(word,r,c,dir,requireCross){
+ const dr=dir==="down"?1:0;
+ const dc=dir==="across"?1:0;
+ const er=r+dr*(word.length-1);
+ const ec=c+dc*(word.length-1);
+
+ if(r<1||c<1||er>=SIZE-1||ec>=SIZE-1)return false;
+ if(layout[r-dr]?.[c-dc])return false;
+ if(layout[er+dr]?.[ec+dc])return false;
+
+ let cross=0;
+
+ for(let i=0;i<word.length;i++){
+  let rr=r+dr*i;
+  let cc=c+dc*i;
+  let old=layout[rr][cc];
+
+  if(old&&old!==word[i])return false;
+  if(old===word[i])cross++;
+
+  if(!old){
+   if(dir==="across"){
+    if(layout[rr-1][cc]||layout[rr+1][cc])return false;
+   }else{
+    if(layout[rr][cc-1]||layout[rr][cc+1])return false;
+   }
+  }
+ }
+
+ return !requireCross||cross>0;
+}
+
+function place(w,r,c,dir){
+ const dr=dir==="down"?1:0;
+ const dc=dir==="across"?1:0;
+
+ for(let i=0;i<w.a.length;i++){
+  layout[r+dr*i][c+dc*i]=w.a[i];
+ }
+
+ placed.push({...w,r,c,dir});
+}
+
+function findCross(w){
+ let candidates=[];
+
+ for(const other of placed){
+  const otherDr=other.dir==="down"?1:0;
+  const otherDc=other.dir==="across"?1:0;
+  const odir=other.dir==="across"?"down":"across";
+
+  for(let oi=0;oi<other.a.length;oi++){
+   const rr=other.r+otherDr*oi;
+   const cc=other.c+otherDc*oi;
+   const letter=layout[rr][cc];
+
+   for(let wi=0;wi<w.a.length;wi++){
+    if(w.a[wi]!==letter)continue;
+
+    const dr=odir==="down"?1:0;
+    const dc=odir==="across"?1:0;
+    const r=rr-dr*wi;
+    const c=cc-dc*wi;
+
+    if(fits(w.a,r,c,odir,true)){
+     let span=0;
+
+     for(let i=0;i<w.a.length;i++){
+      span+=Math.abs(r+dr*i-SIZE/2)+Math.abs(c+dc*i-SIZE/2);
+     }
+
+     candidates.push({
+      r,c,dir:odir,
+      score:span+Math.random()*8
+     });
+    }
+   }
+  }
+ }
+
+ candidates.sort((a,b)=>a.score-b.score);
+ return candidates[0]||null;
+}
+
+function makePuzzle(){
+ let best=null;
+
+ for(let attempt=0;attempt<300;attempt++){
+  layout=empty();
+  placed=[];
+
+  const list=questions.slice().sort((a,b)=>{
+   return b.a.length-a.a.length || Math.random()-.5;
+  });
+
+  const first=list.shift();
+
+  place(
+   first,
+   Math.floor(SIZE/2),
+   Math.floor((SIZE-first.a.length)/2),
+   "across"
+  );
+
+  for(const w of list){
+   const p=findCross(w);
+   if(p)place(w,p.r,p.c,p.dir);
+  }
+
+  if(!best||placed.length>best.placed.length){
+   best={
+    layout:layout.map(row=>row.slice()),
+    placed:placed.slice()
+   };
+  }
+
+  if(placed.length===questions.length)break;
+ }
+
+ layout=best.layout;
+ placed=best.placed;
+
+ renderBoard();
+ renderClues();
+ refreshScoreboard();
+
+ if(placed.length<questions.length){
+  $("message").textContent=
+   `Papan berhasil dibuat dengan ${placed.length} dari ${questions.length} kata.`;
+ }else{
+  $("message").textContent="Pilih salah satu petunjuk untuk mulai bermain!";
+ }
+}
+
+function cellsOf(w){
+ const dr=w.dir==="down"?1:0;
+ const dc=w.dir==="across"?1:0;
+
+ return Array.from({length:w.a.length},(_,i)=>({
+  r:w.r+dr*i,
+  c:w.c+dc*i
+ }));
+}
+
+function renderBoard(){
+ const grid=$("grid");
+ grid.innerHTML="";
+ map={};
+
+ grid.style.gridTemplateColumns=`repeat(${SIZE},30px)`;
+
+ const starts={};
+ placed.sort((a,b)=>a.r-b.r||a.c-b.c);
+
+ let n=0;
+
+ placed.forEach(w=>{
+  const key=w.r+","+w.c;
+
+  if(!starts[key])starts[key]=++n;
+  w.num=starts[key];
+ });
+
+ for(let r=0;r<SIZE;r++){
+  for(let c=0;c<SIZE;c++){
+   let sq=document.createElement("div");
+
+   sq.className="square"+(layout[r][c]===null?" empty":"");
+
+   if(layout[r][c]!==null){
+    if(starts[r+","+c]){
+     let label=document.createElement("span");
+     label.className="num";
+     label.textContent=starts[r+","+c];
+     sq.appendChild(label);
+    }
+
+    let inp=document.createElement("input");
+
+    inp.maxLength=1;
+    inp.autocomplete="off";
+    inp.setAttribute("aria-label",`Kotak ${r+1}, ${c+1}`);
+    inp.dataset.r=r;
+    inp.dataset.c=c;
+
+    inp.addEventListener("input",()=>{
+     inp.value=inp.value.replace(/[^a-z]/gi,"").toUpperCase();
+     inp.classList.remove("wrong");
+    });
+
+    inp.addEventListener("keydown",e=>{
+     if(e.key==="Enter"){
+      e.preventDefault();
+      checkActive();
+     }
+
+     if(e.key==="Backspace"&&!inp.value){
+      focusNeighbor(r,c,-1);
+     }
+
+     if(e.key==="ArrowRight"){
+      e.preventDefault();
+      focusNeighbor(r,c,1);
+     }
+
+     if(e.key==="ArrowLeft"){
+      e.preventDefault();
+      focusNeighbor(r,c,-1);
+     }
+
+     if(e.key==="ArrowDown"){
+      e.preventDefault();
+      focusVertical(r,c,1);
+     }
+
+     if(e.key==="ArrowUp"){
+      e.preventDefault();
+      focusVertical(r,c,-1);
+     }
+    });
+
+    sq.appendChild(inp);
+    map[r+","+c]=inp;
+   }
+
+   grid.appendChild(sq);
+  }
+ }
+
+ grid.addEventListener("click",event=>{
+  const inp=event.target.closest("input");
+  if(!inp)return;
+
+  const rr=+inp.dataset.r;
+  const cc=+inp.dataset.c;
+
+  const options=placed.filter(w=>
+   cellsOf(w).some(p=>p.r===rr&&p.c===cc)
+  );
+
+  if(!options.length)return;
+
+  let chosen=
+   options.find(w=>!solved.has(w)&&w.dir==="across")||
+   options.find(w=>!solved.has(w))||
+   options[0];
+
+  selectClue(chosen,false);
+ });
+}
+
+function focusNeighbor(r,c,delta){
+ if(!active)return;
+
+ const cells=cellsOf(active);
+ const idx=cells.findIndex(p=>p.r===r&&p.c===c);
+ const next=cells[idx+delta];
+
+ if(next&&map[next.r+","+next.c]){
+  map[next.r+","+next.c].focus();
+ }
+}
+
+function focusVertical(r,c,delta){
+ if(!active)return;
+
+ const cells=cellsOf(active);
+ const idx=cells.findIndex(p=>p.r===r&&p.c===c);
+ const next=cells[idx+delta];
+
+ if(next&&map[next.r+","+next.c]){
+  map[next.r+","+next.c].focus();
+ }
+}
+
+function renderClues(){
+ $("across").innerHTML="";
+ $("down").innerHTML="";
+
+ for(const w of placed){
+  let btn=document.createElement("button");
+  btn.className="clue";
+
+  btn.innerHTML=
+   `<b>${w.num}. </b>${w.q} <small>(${w.a.length} huruf)</small>`;
+
+  btn.addEventListener("click",()=>selectClue(w));
+
+  w.btn=btn;
+
+  $(w.dir==="across"?"across":"down").appendChild(btn);
+ }
+}
+
+function selectClue(w,focusFirst=true){
+ active=w;
+
+ placed.forEach(x=>x.btn?.classList.remove("active"));
+ w.btn?.classList.add("active");
+
+ $("activeLabel").textContent=
+  `${w.num} ${w.dir==="across"?"M":"N"}`;
+
+ $("message").textContent=`Soal ${w.num}: ${w.q}`;
+
+ if(focusFirst){
+  const cells=cellsOf(w);
+
+  const first=cells.find(p=>{
+   const inp=map[p.r+","+p.c];
+   return inp&&!inp.readOnly;
+  });
+
+  const target=first||cells[0];
+
+  if(target)map[target.r+","+target.c]?.focus();
+ }
+}
+
+function readWord(w){
+ return cellsOf(w).map(p=>
+  map[p.r+","+p.c]?.value||""
+ ).join("");
+}
+
+function checkActive(){
+ if(!active||solved.has(active))return;
+
+ const answer=readWord(active);
+
+ if(answer.length!==active.a.length){
+  $("message").textContent=
+   "Isi semua kotak untuk kata yang dipilih terlebih dahulu.";
+  return;
+ }
+
+ if(answer===active.a){
+  solved.add(active);
+
+  const points=hinted.has(active)?8:10;
+  score+=points;
+
+  cellsOf(active).forEach(p=>{
+   let inp=map[p.r+","+p.c];
+
+   if(inp){
+    inp.classList.remove("wrong");
+    inp.classList.add("correct");
+    inp.readOnly=true;
+   }
+  });
+
+  active.btn?.classList.add("done");
+
+  refreshScoreboard();
+
+  $("message").textContent=
+   `Benar! +${points} poin. Kotak kata ini dikunci.`;
+
+  const next=placed.find(w=>!solved.has(w));
+
+  if(next){
+   setTimeout(()=>{
+    if(active&&solved.has(active)){
+     selectClue(next);
+    }
+   },650);
+  }else{
+   setTimeout(()=>{
+    $("message").textContent=
+     "🎉 Semua kata pada papan berhasil dijawab!";
+   },650);
+  }
+
+ }else{
+  cellsOf(active).forEach(p=>{
+   let inp=map[p.r+","+p.c];
+
+   if(inp&&inp.value){
+    inp.classList.add("wrong");
+   }
+  });
+
+  $("message").textContent="Jawaban belum benar. Coba lagi.";
+ }
+}
+
+function checkAll(){
+ if(active){
+  checkActive();
+ }else{
+  $("message").textContent=
+   "Pilih petunjuk mendatar atau menurun terlebih dahulu.";
+ }
+}
+
+function giveHint(){
+ if(!active||solved.has(active))return;
+
+ let cells=cellsOf(active);
+
+ for(let i=0;i<cells.length;i++){
+  let inp=map[cells[i].r+","+cells[i].c];
+
+  if(inp&&!inp.readOnly&&inp.value!==active.a[i]){
+   inp.value=active.a[i];
+
+   inp.classList.remove("wrong");
+   inp.classList.add("hinted");
+
+   hinted.add(active);
+
+   $("message").textContent=
+    "Satu huruf dibuka. Jika kata dijawab benar, nilainya 8 poin.";
+
+   return;
+  }
+ }
+
+ $("message").textContent=
+  "Tidak ada huruf yang perlu dibantu pada kata ini.";
+}
+
+function showAll(){
+ placed.forEach(w=>{
+  cellsOf(w).forEach((p,i)=>{
+   let inp=map[p.r+","+p.c];
+
+   if(inp){
+    inp.value=w.a[i];
+    inp.classList.remove("wrong","hinted");
+    inp.classList.add("correct");
+    inp.readOnly=true;
+   }
+  });
+
+  solved.add(w);
+  w.btn?.classList.add("done");
+ });
+
+ active=null;
+ $("activeLabel").textContent="—";
+
+ placed.forEach(w=>w.btn?.classList.remove("active"));
+
+ refreshScoreboard();
+
+ $("message").textContent=
+  "Jawaban untuk kata-kata yang ada di grid telah ditampilkan.";
+}
+
+function refreshScoreboard(){
+ $("score").textContent=score;
+ $("progress").textContent=`${solved.size} / ${placed.length}`;
+
+ $("solvedList").innerHTML="";
+
+ placed.filter(w=>solved.has(w)).forEach(w=>{
+  let li=document.createElement("li");
+  li.textContent=`${w.a} — ${w.q}`;
+  $("solvedList").appendChild(li);
+ });
+}
+
+function resetGame(){
+ score=0;
+ solved=new Set();
+ hinted=new Set();
+ active=null;
+
+ $("activeLabel").textContent="—";
+ $("message").textContent="";
+
+ makePuzzle();
+}
+
+$("theme").onclick=()=>{
+ dark=!dark;
+
+ document.documentElement.dataset.theme=
+  dark?"dark":"light";
+};
+
+$("hint").onclick=giveHint;
+$("check").onclick=checkAll;
+$("show").onclick=showAll;
+$("restart").onclick=resetGame;
+
+makePuzzle();
+</script>
+</body>
+</html>
